@@ -192,7 +192,7 @@ Exemplo do modelo com 4 jogadores: `(23, 26, 9, 0)` significa que os jogadores 1
 
 ![Conceito artístico v0](docs/artwork/conceito_artistico_v0.png)
 
-## 6. Desenho das classes (versão inicial, a rever)
+## 6. Desenho das classes (UML atualizado)
 
 Diagrama de classes (Mermaid, desenhado automaticamente pelo GitHub):
 

@@ -1,7 +1,7 @@
 // Módulo: rootaccess.GameTest
 // Propósito: testes de turnos, validação do dado, ressalto e fim do jogo.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: adaptação a answerFirewall(int) e testes da resposta
 //            no modelo e da firewall 35 (ver AI_USE.md, secção 3)
 package rootaccess;
@@ -59,6 +59,20 @@ class GameTest {
         assertEquals(55, event.getRaw());
         assertEquals(45, event.getLanded());
         assertEquals(45, event.getFinalPos());
+    }
+
+    @Test
+    void ressaltoMaximoNuncaCaiNumaCasaDeFirewall() throws InvalidDiceValueException {
+        ManualDice dice = new ManualDice();
+        Game game = new Game(dice);
+        game.start(List.of("Ana", "Rui"));
+        game.getCurrentPlayer().moveTo(49);
+        dice.setInput("6");
+
+        TurnEvent event = game.playTurn();
+
+        assertFalse(game.getBoard().isFirewall(event.getLanded()));
+        assertTrue(event.getLanded() >= 45 && event.getLanded() <= 50);
     }
 
     @Test
@@ -295,6 +309,59 @@ class GameTest {
         game.start(List.of("Ana", "Rui"));
         assertThrows(IllegalStateException.class, () -> game.answerFirewall(0));
         assertThrows(IllegalStateException.class, game::giveUpFirewall);
+    }
+
+    @Test
+    void nomesVaziosSaoRejeitadosSemCorromperPartidaAnterior() {
+        Game game = new Game(new ManualDice());
+        game.start(List.of("Ana", "Rui"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.start(List.of("Ana", " "), List.of(Avatar.GHOST, Avatar.BOT)));
+        assertEquals("Ana", game.getPlayers().get(0).getName());
+        assertEquals("Rui", game.getPlayers().get(1).getName());
+    }
+
+    @Test
+    void reiniciarLimpaUmaFirewallPendente() throws Exception {
+        ManualDice dice = new ManualDice();
+        Game game = new Game(dice);
+        game.start(List.of("Ana", "Rui"));
+        game.getCurrentPlayer().moveTo(10);
+        dice.setInput("1");
+        game.playTurn();
+
+        assertTrue(game.isAwaitingFirewall());
+        game.restart();
+
+        assertFalse(game.isAwaitingFirewall());
+        assertNull(game.getPendingQuestion());
+        assertEquals(0, game.getPlayers().get(0).getPosition());
+        assertEquals(0, game.getPlayers().get(1).getPosition());
+        assertThrows(IllegalStateException.class, () -> game.answerFirewall(0));
+    }
+
+    @Test
+    void ronda40ComFirewallPendenteTerminaAposRespostaErrada() throws Exception {
+        Game game = new Game(() -> 1);
+        game.start(List.of("Ana", "Rui"));
+        setRound(game, Game.MAX_ROUNDS);
+        game.getPlayers().get(0).moveTo(10);
+        game.getPlayers().get(1).moveTo(11);
+
+        game.playTurn();
+        assertTrue(game.isAwaitingFirewall());
+        assertEquals(40, game.getRound());
+        assertNull(game.getResult());
+
+        game.answerFirewall(wrongOption(game));
+
+        assertFalse(game.isAwaitingFirewall());
+        assertNull(game.getResult());
+        assertEquals("Rui", game.getCurrentPlayer().getName());
+
+        game.playTurn();
+        assertTrue(game.getResult().isRoundLimit());
     }
 
     @Test

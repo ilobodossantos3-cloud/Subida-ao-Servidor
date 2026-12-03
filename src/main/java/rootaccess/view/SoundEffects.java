@@ -1,7 +1,7 @@
 // Módulo: rootaccess.view.SoundEffects
 // Propósito: sintetiza sons curtos da interface sem depender de ficheiros externos.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.view;
 

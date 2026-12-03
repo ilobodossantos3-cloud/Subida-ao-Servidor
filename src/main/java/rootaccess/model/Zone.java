@@ -2,7 +2,7 @@
 // Propósito: enumeração das cinco zonas da rede da NexaCorp (cada zona
 // corresponde a uma linha do tabuleiro, com 10 casas).
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

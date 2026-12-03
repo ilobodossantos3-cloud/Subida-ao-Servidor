@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.FirewallQuestion
 // Propósito: representa uma pergunta de múltipla escolha associada a uma firewall.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

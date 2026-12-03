@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.InvalidDiceValueException
 // Propósito: sinaliza uma entrada manual de dado que não é um inteiro entre 1 e 6.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: mensagem para entrada vazia (ver AI_USE.md, secção 3)
 package rootaccess.model;
 

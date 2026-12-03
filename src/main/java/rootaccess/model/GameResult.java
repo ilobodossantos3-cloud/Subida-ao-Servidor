@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.GameResult
 // Propósito: guarda o vencedor, empate ou classificação no limite de rondas.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

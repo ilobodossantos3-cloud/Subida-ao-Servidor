@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.Game
 // Propósito: coordena jogadores, lançamentos, movimento, efeitos e fim do jogo.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: resposta à firewall avaliada no modelo (answerFirewall(int),
 //            giveUpFirewall) e modo do dado nas mensagens (ver AI_USE.md, secção 3)
 package rootaccess.model;
@@ -97,6 +97,9 @@ public class Game {
         // Este conjunto impede dois jogadores com o mesmo avatar.
         Set<Avatar> used = new HashSet<>();
         for (int i = 0; i < names.size(); i++) {
+            if (names.get(i) == null || names.get(i).isBlank()) {
+                throw new IllegalArgumentException("O jogador precisa de um nome");
+            }
             // O avatar tem de ser válido e ainda não estar escolhido.
             if (avatars.get(i) == null || !used.add(avatars.get(i))) {
                 throw new IllegalArgumentException("Os avatares têm de ser diferentes");

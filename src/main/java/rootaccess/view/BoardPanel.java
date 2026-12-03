@@ -2,7 +2,7 @@
 // Propósito: desenha o tabuleiro em serpentina, os avatares e as animações
 //            de percurso, efeito e chegada.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: correção da animação depois da resposta à firewall,
 //            peão retido durante a revelação do dado, legenda e avatares sem sobreposição
 //            (ver AI_USE.md, secção 3)

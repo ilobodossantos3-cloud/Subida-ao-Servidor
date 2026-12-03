@@ -2,7 +2,7 @@
 // Propósito: jogador (pentester) com nome, cor do peão, avatar e posição atual.
 //            A posição 0 significa "fora do tabuleiro".
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

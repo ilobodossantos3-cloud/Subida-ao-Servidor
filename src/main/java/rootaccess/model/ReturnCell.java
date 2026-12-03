@@ -2,7 +2,7 @@
 // Propósito: casa de recuo (firewall ou honeypot): leva o peão para uma
 // casa mais atrás. O tipo serve para a GUI escolher o ícone.
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

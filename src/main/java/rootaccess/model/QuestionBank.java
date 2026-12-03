@@ -2,7 +2,7 @@
 // Propósito: guarda as perguntas de múltipla escolha de cada firewall e
 //            entrega a próxima pergunta sempre que o peão cai numa delas.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

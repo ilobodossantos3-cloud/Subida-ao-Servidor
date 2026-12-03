@@ -1,7 +1,7 @@
 // Módulo: rootaccess.view.LogPanel
 // Propósito: registo de eventos em estilo de terminal, com hora em cada linha.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.view;
 

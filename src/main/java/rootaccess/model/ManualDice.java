@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.ManualDice
 // Propósito: valida e devolve o valor introduzido pelo jogador (1 a 6).
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: getModeName() e comentários (ver AI_USE.md, secção 3)
 package rootaccess.model;
 

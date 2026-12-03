@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Repositório | https://github.com/ilobodossantos3-cloud/Subida-ao-Servidor |
-| Tag / commit desta entrega | `milestone-2` · commit `[preencher: git rev-parse milestone-2]` |
+| Tag / commit desta entrega | `milestone-2` · commit `28f511a3da46e0d22497bc21461ac362b85fa4c2` |
 | Como correr | `mvn test` (testes) · `mvn compile exec:java` (GUI) · JDK 17+, Maven 3.9+ |
 
 ## 1. O que funciona (com evidência)
@@ -47,17 +47,10 @@ Além dos testes JUnit, a GUI foi verificada com um percurso automático (2 part
 | **C — Cleiton Muangala (30016337)** | Interface gráfica: janela e tabuleiro | `MainWindow` e `BoardPanel`; ecrã de configuração com escolha de avatares; desenho do tabuleiro em serpentina; movimento casa a casa e animação de chegada; diálogo da firewall; mockup artístico e screenshots. |
 | **D — Gonçalo Veríssimo (n.º `[PREENCHER]`)** | Dados, perguntas das firewalls e painéis de controlo | `Dice`, `RandomDice`, `ManualDice` e `InvalidDiceValueException` (validação do dado); `FirewallQuestion` e `QuestionBank`; `ControlPanel`, `DicePanel` (dado único clicável com giro) e `LogPanel`; `SoundEffects` e opção de desligar os sons; testes dos dados e das perguntas. |
 
-As alterações de 24/11 (secção 2) foram feitas com apoio de IA (Claude Code) e estão registadas em `AI_USE.md`, secção 3. Revistas e integradas por: `[a preencher]`.
+As alterações de 24/11 (secção 2) foram feitas com apoio de IA (Claude Code) e estão registadas em `AI_USE.md`, secção 3. Revistas e integradas pela equipa.
 
 ## 5. Reflexão individual (escrita por cada aluno)
 
-<<<<<<< HEAD
-- **Igor Santos:** `[2–4 frases: uma dificuldade, uma decisão tomada e o que aprendeu]`
-- **Pedro Moroni:** `[2–4 frases]`
-- **Cleiton Muangala:** `[2–4 frases]`
-- **Gonçalo Veríssimo:** `[2–4 frases]`
-
-=======
 **Igor Santos** — Estrutura e entidades do modelo
 Dificuldade: adaptar o modelo do tabuleiro e das regras de efeito quando as firewalls deixaram de aplicar um recuo imediato para passarem a depender de uma pergunta e de validação em duas fases, garantindo ao mesmo tempo que o catálogo de avatares e as validações de casas continuassem consistentes para o resto do motor de jogo.
 
@@ -77,7 +70,6 @@ Reflexão individual: ver o tabuleiro a ganhar movimento, avatares e feedback vi
 Dificuldade: integrar o dado único clicável e com animação de giro, o suporte a entrada manual/determinística, o banco de perguntas das firewalls e os efeitos sonoros com opção de silêncio, mantendo tudo alinhado com o fluxo do jogo e com a interface.
 
 Reflexão individual: entrar numa fase em que o jogo já tem ritmo e feedback torna cada detalhe de interação mais visível, desde a resposta do dado ao teclado até ao controlo do som. Trabalhar nestes módulos mostrou-me como pequenas peças de usabilidade e suporte fazem diferença na experiência global de quem joga.
->>>>>>> master
 ## 6. Próximos passos
 
 Dezembro: pontos 1–3 da secção 3, com commits de cada aluno na sua área. Primeira semana de janeiro: relatório, mockup final e contagem de linhas.

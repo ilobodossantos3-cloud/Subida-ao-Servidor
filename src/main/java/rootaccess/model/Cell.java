@@ -3,7 +3,7 @@
 // nome e zona). As subclasses decidem para onde o peão fica
 // depois de terminar o movimento nessa casa (polimorfismo).
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

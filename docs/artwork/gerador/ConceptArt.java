@@ -2,8 +2,8 @@
 // Propósito: desenha em Java2D o conceito artístico v0 (docs/artwork/conceito_artistico_v0.png):
 //            o tabuleiro de 50 casas como uma torre de servidores com 5 pisos (zonas).
 //            Correr: javac -encoding UTF-8 ConceptArt.java && java ConceptArt saida.png
-// Aluno: [a preencher - responsável pelo mockup (C) depois de rever]
-// Revisor: [a preencher]
+// Aluno: C - Cleiton Muangala (30016337)
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - gerado por Claude Code (ver AI_USE.md, secção 3). Excluído da contagem
 //            de linhas de código do jogo (é uma ferramenta de arte, fora de src/).
 import java.awt.*;

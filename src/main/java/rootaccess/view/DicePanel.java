@@ -3,7 +3,7 @@
 //            vem sempre do modelo (RandomDice ou ManualDice) e o painel apenas
 //            anima o cubo até mostrar essa face.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: o valor passa a vir do modelo (showResult) e o
 //            clique só pede o lançamento (ver AI_USE.md, secção 3)
 package rootaccess.view;

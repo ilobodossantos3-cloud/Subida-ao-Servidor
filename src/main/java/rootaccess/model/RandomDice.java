@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.RandomDice
 // Propósito: gera lançamentos aleatórios de 1 a 6 (modo aleatório do jogo).
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: construtor com semente para testes repetíveis (ver AI_USE.md, secção 3)
 package rootaccess.model;
 

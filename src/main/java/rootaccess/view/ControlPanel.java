@@ -2,7 +2,7 @@
 // Propósito: estado do turno, dado único (modo aleatório ou manual), controlos
 //            de som, reinício e saída.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: modos de dado aleatório/manual com campo de entrada,
 //            validação sem alterar o estado e desacoplamento do MainWindow (ver AI_USE.md, secção 3)
 package rootaccess.view;

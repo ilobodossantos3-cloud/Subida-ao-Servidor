@@ -2,7 +2,7 @@
 // Propósito: testes JUnit 5 do tabuleiro: composição das 50 casas, os 15
 // efeitos, movimento básico (via Board + Player) e casas partilhadas.
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess;
 

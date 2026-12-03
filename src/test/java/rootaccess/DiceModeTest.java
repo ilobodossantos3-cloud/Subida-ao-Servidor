@@ -2,8 +2,8 @@
 // Propósito: verificações repetíveis dos dois modos de dado (aleatório e manual),
 //            da validação da entrada manual e de que ambos usam a mesma lógica de turno.
 //            Cada teste indica no @DisplayName o estado inicial, a entrada e o resultado esperado.
-// Aluno: [a preencher - aluno responsável pelos dados (D) depois de rever]
-// Revisor: [a preencher]
+// Aluno: D - Gonçalo Veríssimo
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code gerou a primeira versão destes testes (ver AI_USE.md, secção 3)
 package rootaccess;
 

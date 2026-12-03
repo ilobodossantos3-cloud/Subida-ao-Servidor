@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.Avatar
 // Propósito: catálogo dos avatares temáticos que cada jogador escolhe antes da partida.
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

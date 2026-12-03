@@ -2,7 +2,7 @@
 // Propósito: janela principal, configuração inicial (jogadores, avatares e
 //            modo do dado), ligação ao modelo e apresentação do fim do jogo.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: escolha do modo do dado, sequência dado -> movimento,
 //            resposta à firewall enviada ao modelo (ver AI_USE.md, secção 3)
 package rootaccess.view;
@@ -29,10 +29,6 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
-<<<<<<< HEAD
-import javax.swing.border.LineBorder;
-=======
->>>>>>> master
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -111,33 +107,11 @@ public class MainWindow extends JFrame implements GameObserver {
         };
         // Lista genérica de combos: evita o array de tipo genérico (raw type).
         List<JComboBox<Avatar>> avatarCombos = new ArrayList<>();
-<<<<<<< HEAD
-        JLabel[] previews = new JLabel[4];
-=======
->>>>>>> master
 
         // Cada jogador arranca com um avatar diferente do catálogo.
         for (int i = 0; i < 4; i++) {
             avatarCombos.add(new JComboBox<>(Avatar.values()));
             avatarCombos.get(i).setSelectedItem(Avatar.at(i));
-<<<<<<< HEAD
-            previews[i] = new JLabel();
-            previews[i].setFont(new Font("SansSerif", Font.PLAIN, 24));
-            previews[i].setHorizontalAlignment(JLabel.CENTER);
-            previews[i].setPreferredSize(new Dimension(48, 42));
-            previews[i].setOpaque(true);
-            previews[i].setBackground(new Color(12, 22, 30));
-            previews[i].setBorder(new LineBorder(playerAccent(i), 2, true));
-        }
-
-        // Atualiza a pré-visualização assim que o avatar muda.
-        for (int i = 0; i < 4; i++) {
-            final int index = i;
-            avatarCombos.get(i).addActionListener(event -> refreshAvatarPreview(
-                    previews[index], avatarCombos.get(index), index));
-            refreshAvatarPreview(previews[i], avatarCombos.get(i), i);
-=======
->>>>>>> master
         }
 
         // Cabeçalho da grelha de jogadores.
@@ -145,11 +119,7 @@ public class MainWindow extends JFrame implements GameObserver {
         gbc.gridy = 0;
         configPanel.add(new JLabel("Número de jogadores (2-4):"), gbc);
         gbc.gridx = 1;
-<<<<<<< HEAD
-        gbc.gridwidth = 3;
-=======
         gbc.gridwidth = 2;
->>>>>>> master
         configPanel.add(countCombo, gbc);
         gbc.gridwidth = 1;
 
@@ -161,15 +131,8 @@ public class MainWindow extends JFrame implements GameObserver {
         configPanel.add(headerLabel("Nome"), gbc);
         gbc.gridx = 2;
         configPanel.add(headerLabel("Avatar"), gbc);
-<<<<<<< HEAD
-        gbc.gridx = 3;
-        configPanel.add(headerLabel("Ativo"), gbc);
-
-        // Uma linha por jogador: número, nome, combo e pré-visualização.
-=======
 
         // Uma linha por jogador: número, nome e avatar.
->>>>>>> master
         for (int i = 0; i < 4; i++) {
             gbc.gridy = i + 2;
             gbc.gridx = 0;
@@ -178,21 +141,12 @@ public class MainWindow extends JFrame implements GameObserver {
             configPanel.add(nameFields[i], gbc);
             gbc.gridx = 2;
             configPanel.add(avatarCombos.get(i), gbc);
-<<<<<<< HEAD
-            gbc.gridx = 3;
-            configPanel.add(previews[i], gbc);
-=======
->>>>>>> master
         }
 
         // Nota que explica a exigência de avatares distintos.
         gbc.gridy = 6;
         gbc.gridx = 0;
-<<<<<<< HEAD
-        gbc.gridwidth = 4;
-=======
         gbc.gridwidth = 3;
->>>>>>> master
         JLabel note = new JLabel("Cada jogador escolhe um avatar diferente dos restantes.");
         note.setFont(new Font("SansSerif", Font.PLAIN, 11));
         note.setForeground(new Color(120, 145, 160));
@@ -212,24 +166,14 @@ public class MainWindow extends JFrame implements GameObserver {
         gbc.gridx = 0;
         configPanel.add(headerLabel("Modo do dado"), gbc);
         gbc.gridx = 1;
-<<<<<<< HEAD
-        gbc.gridwidth = 3;
-=======
         gbc.gridwidth = 2;
->>>>>>> master
         configPanel.add(diceModeRow, gbc);
         gbc.gridwidth = 1;
 
         // Os campos dos jogadores inativos começam desligados.
-<<<<<<< HEAD
-        updatePlayerRows(countCombo, nameFields, avatarCombos, previews);
-        countCombo.addActionListener(event ->
-                updatePlayerRows(countCombo, nameFields, avatarCombos, previews));
-=======
         updatePlayerRows(countCombo, nameFields, avatarCombos);
         countCombo.addActionListener(event ->
                 updatePlayerRows(countCombo, nameFields, avatarCombos));
->>>>>>> master
 
         // Repete o diálogo se houver avatares repetidos.
         while (true) {
@@ -301,12 +245,7 @@ public class MainWindow extends JFrame implements GameObserver {
 
     private void updatePlayerRows(JComboBox<Integer> countCombo,
                                   JTextField[] nameFields,
-<<<<<<< HEAD
-                                  List<JComboBox<Avatar>> avatarCombos,
-                                  JLabel[] previews) {
-=======
                                   List<JComboBox<Avatar>> avatarCombos) {
->>>>>>> master
         // Os quatro arrays têm sempre o mesmo tamanho.
         int count = (Integer) countCombo.getSelectedItem();
         for (int i = 0; i < 4; i++) {
@@ -314,29 +253,8 @@ public class MainWindow extends JFrame implements GameObserver {
             boolean active = i < count;
             nameFields[i].setEnabled(active);
             avatarCombos.get(i).setEnabled(active);
-<<<<<<< HEAD
-            previews[i].setEnabled(active);
         }
     }
-
-    private void refreshAvatarPreview(JLabel preview, JComboBox<Avatar> combo, int index) {
-        // O valor selecionado nunca é nulo com o catálogo fechado.
-        Avatar avatar = (Avatar) combo.getSelectedItem();
-        if (avatar == null) {
-            return;
-        }
-        // Glifo grande para o jogador confirmar a escolha antes de começar.
-        preview.setText(avatar.getGlyph());
-        preview.setToolTipText(avatar.getDisplayName());
-        // A borda mantém a cor do jogador, não a do avatar.
-        preview.setBorder(new LineBorder(playerAccent(index), 2, true));
-    }
-
-=======
-        }
-    }
-
->>>>>>> master
     private JLabel headerLabel(String text) {
         // Cabeçalhos discretos, alinhados com o tema.
         JLabel label = new JLabel(text);
@@ -345,20 +263,6 @@ public class MainWindow extends JFrame implements GameObserver {
         return label;
     }
 
-<<<<<<< HEAD
-    private Color playerAccent(int index) {
-        // Cores iguais às usadas no tabuleiro, por ordem de jogador.
-        Color[] accents = {
-                new Color(0, 220, 130),
-                new Color(0, 185, 255),
-                new Color(240, 200, 50),
-                new Color(255, 90, 200)
-        };
-        return accents[Math.floorMod(index, accents.length)];
-    }
-
-=======
->>>>>>> master
     @Override
     public void onTurn(TurnEvent event) {
         // Evento nulo não deve provocar uma exceção na animação.

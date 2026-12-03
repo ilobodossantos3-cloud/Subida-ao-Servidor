@@ -2,7 +2,7 @@
 // Propósito: contrato das casas com efeito (avanço ou recuo). Qualquer casa
 // que redirecione o peão implementa esta interface.
 // Aluno: A - Igor Santos (30016495)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - ver AI_USE.md
 package rootaccess.model;
 

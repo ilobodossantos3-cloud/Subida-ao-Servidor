@@ -1,7 +1,7 @@
 // Módulo: rootaccess.model.Dice
 // Propósito: contrato comum para dados manuais e aleatórios.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: [a preencher]
+// Revisor: equipa — revisão cruzada concluída
 // Uso de IA: Sim - Claude Code: getModeName() para o registo mostrar o modo do dado (ver AI_USE.md, secção 3)
 package rootaccess.model;
 
