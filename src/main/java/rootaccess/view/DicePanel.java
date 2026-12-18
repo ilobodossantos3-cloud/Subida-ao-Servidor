@@ -357,9 +357,6 @@ public class DicePanel extends JPanel {
                 paintPip(g2, left, bottom, radius);
                 paintPip(g2, right, bottom, radius);
             }
-            default -> {
-                // Valor impossível: não desenha nada em vez de rebentar.
-            }
         }
     }
 

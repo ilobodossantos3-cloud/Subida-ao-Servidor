@@ -9,7 +9,6 @@
 package rootaccess.view;
 
 import rootaccess.model.AdvanceCell;
-import rootaccess.model.Avatar;
 import rootaccess.model.Board;
 import rootaccess.model.Cell;
 import rootaccess.model.Game;
@@ -36,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class BoardPanel extends JPanel {
 
@@ -73,15 +73,14 @@ public class BoardPanel extends JPanel {
     private int highlightedCell = -1;
 
     public BoardPanel(Game game) {
-        // O jogo é fornecido pelo MainWindow e pode ser trocado no reinício.
-        this.game = game;
+        this.game = Objects.requireNonNull(game, "O jogo é obrigatório");
         setBackground(BG_BOARD);
         setBorder(new LineBorder(BORDER_PANEL, 1, true));
         setPreferredSize(new Dimension(820, 620));
     }
 
     public void setGame(Game game) {
-        // Uma partida nova nunca deve herdar uma animação da anterior.
+        Objects.requireNonNull(game, "O jogo é obrigatório");
         stopAnimation();
         this.game = game;
         repaint();
@@ -234,10 +233,6 @@ public class BoardPanel extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        // Sem jogo não há tabuleiro para desenhar.
-        if (game == null || game.getBoard() == null) {
-            return;
-        }
 
         // Contexto próprio para as definições gráficas não escaparem.
         Graphics2D g2 = (Graphics2D) graphics.create();
@@ -250,21 +245,15 @@ public class BoardPanel extends JPanel {
         // As casas são sempre desenhadas a partir do modelo.
         Board board = game.getBoard();
         for (int i = 1; i <= Board.SIZE; i++) {
-            Cell cell = board.getCell(i);
-            if (cell != null) {
-                drawCell(g2, cell);
-            }
+            drawCell(g2, board.getCell(i));
         }
 
         // As ondas de chegada ficam atrás dos avatares.
         drawArrivalWaves(g2);
 
         // Desenha cada avatar na posição animada ou na posição real.
-        List<Player> players = game.getPlayers();
-        if (players != null) {
-            for (Player player : players) {
-                drawPawn(g2, player);
-            }
+        for (Player player : game.getPlayers()) {
+            drawPawn(g2, player);
         }
 
         drawLegend(g2);
@@ -490,12 +479,7 @@ public class BoardPanel extends JPanel {
         g2.drawOval(offsetX, offsetY, badge, badge);
 
         // Glifo do avatar centrado no círculo.
-        Avatar avatar = player.getAvatar();
-        String glyph = avatar == null ? "" : avatar.getGlyph();
-        // Fallback para sistemas sem a fonte de emoji: usa a inicial do nome.
-        if (glyph.isBlank()) {
-            glyph = player.getName().substring(0, 1).toUpperCase(Locale.ROOT);
-        }
+        String glyph = player.getAvatar().getGlyph();
         int fontSize = Math.max(10, (int) Math.round(13 * scale));
         g2.setFont(new Font("SansSerif", Font.PLAIN, fontSize));
         FontMetrics metrics = g2.getFontMetrics();

@@ -7,6 +7,7 @@
 //            resposta à firewall enviada ao modelo (ver AI_USE.md, secção 3)
 package rootaccess.view;
 
+import rootaccess.controller.GameController;
 import rootaccess.model.Avatar;
 import rootaccess.model.Board;
 import rootaccess.model.Dice;
@@ -49,7 +50,7 @@ public class MainWindow extends JFrame implements GameObserver {
 
     private static final Color BG_MAIN = new Color(6, 10, 16);
 
-    private Game game;
+    private final GameController controller;
     private final BoardPanel boardPanel;
     private final ControlPanel controlPanel;
     private final LogPanel logPanel;
@@ -63,11 +64,13 @@ public class MainWindow extends JFrame implements GameObserver {
         ((JPanel) getContentPane()).setBorder(new EmptyBorder(12, 12, 12, 12));
 
         // Jogo vazio até a configuração ser confirmada.
-        this.game = new Game(new RandomDice());
-        this.boardPanel = new BoardPanel(game);
+        this.controller = new GameController(new RandomDice());
+        this.controller.setObserver(this);
+        this.boardPanel = new BoardPanel(controller.getGame());
         this.logPanel = new LogPanel();
         // O painel de controlo só conhece o registo e a ação de reinício.
-        this.controlPanel = new ControlPanel(game, logPanel, () -> promptNewGameConfiguration());
+        this.controlPanel = new ControlPanel(controller, logPanel,
+                () -> promptNewGameConfiguration());
 
         // Coluna direita: estado, dado e registo.
         JPanel rightColumn = new JPanel(new BorderLayout(0, 8));
@@ -220,14 +223,12 @@ public class MainWindow extends JFrame implements GameObserver {
 
             // Os dois modos usam a mesma lógica de turno; só muda o Dice do modelo.
             Dice selectedDice = manualMode.isSelected() ? new ManualDice() : new RandomDice();
-            this.game = new Game(selectedDice);
-            this.game.addObserver(this);
-            this.game.start(names, avatars);
+            controller.start(names, avatars, selectedDice);
             pendingGameOver = null;
 
             // Reaponta as vistas para a partida nova.
-            boardPanel.setGame(game);
-            controlPanel.setGame(game);
+            boardPanel.setGame(controller.getGame());
+            controlPanel.setGame(controller.getGame());
             logPanel.clear();
             logPanel.append("Jogo iniciado no modo de dado " + selectedDice.getModeName() + ". "
                     + (manualMode.isSelected()
@@ -265,10 +266,7 @@ public class MainWindow extends JFrame implements GameObserver {
 
     @Override
     public void onTurn(TurnEvent event) {
-        // Evento nulo não deve provocar uma exceção na animação.
-        if (event == null) {
-            return;
-        }
+        if (event == null) { return; }
         // A animação bloqueia o dado até o avatar parar.
         controlPanel.setAnimating(true, event);
         if (event.getFirewallCorrect() == null) {
@@ -306,9 +304,9 @@ public class MainWindow extends JFrame implements GameObserver {
                 // O modelo decide se a resposta está certa; a vista só envia a escolha.
                 // A resposta gera um novo TurnEvent, que relança a animação.
                 if (choice.isPresent()) {
-                    game.answerFirewall(choice.getAsInt());
+                    controller.answerFirewall(choice.getAsInt());
                 } else {
-                    game.giveUpFirewall();
+                    controller.giveUpFirewall();
                 }
                 return;
             }
@@ -353,6 +351,7 @@ public class MainWindow extends JFrame implements GameObserver {
         panel.add(hint, BorderLayout.SOUTH);
 
         // Nome da casa para o título (ex.: "Firewall perimetral").
+        Game game = controller.getGame();
         String cellName = game.getBoard().getCell(question.getFirewallCell()).getName();
         String title = "Firewall — " + question.getFirewallCell() + " " + cellName;
         // Botões explícitos: a desistência é uma escolha visível, não um efeito escondido.

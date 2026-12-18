@@ -9,12 +9,95 @@ package rootaccess;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import rootaccess.model.*;
 
 class GameTest {
+
+    @Test
+    void startComQuatroJogadoresCriaAvataresDistintos() {
+        Game game = new Game(() -> 1);
+
+        game.start(Game.MAX_PLAYERS);
+
+        assertEquals(Game.MAX_PLAYERS, game.getPlayers().size());
+        assertEquals("Jogador 1", game.getPlayers().get(0).getName());
+        assertEquals("Jogador 4", game.getPlayers().get(3).getName());
+        assertEquals(Game.MAX_PLAYERS,
+                game.getPlayers().stream().map(Player::getAvatar).distinct().count());
+        assertEquals(1, game.getRound());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 5})
+    void startComNumeroDeJogadoresInvalidoPreservaOJogo(int playerCount) {
+        Game game = new Game(() -> 1);
+        game.start(List.of("Ana", "Rui"));
+        Player firstPlayer = game.getPlayers().get(0);
+        firstPlayer.moveTo(7);
+
+        assertThrows(IllegalArgumentException.class, () -> game.start(playerCount));
+
+        assertEquals(2, game.getPlayers().size());
+        assertSame(firstPlayer, game.getPlayers().get(0));
+        assertEquals(7, firstPlayer.getPosition());
+        assertSame(firstPlayer, game.getCurrentPlayer());
+        assertEquals(1, game.getRound());
+        assertNull(game.getResult());
+    }
+
+    @Test
+    void observadorPodeRemoverSeDuranteNotificacao() throws InvalidDiceValueException {
+        Game game = new Game(() -> 1);
+        game.start(List.of("Ana", "Rui"));
+        int[] selfNotifications = {0};
+        int[] persistentNotifications = {0};
+        GameObserver selfRemovingObserver = new GameObserver() {
+            @Override
+            public void onTurn(TurnEvent event) {
+                selfNotifications[0]++;
+                game.removeObserver(this);
+            }
+
+            @Override
+            public void onGameOver(GameResult result) {
+            }
+        };
+        game.addObserver(selfRemovingObserver);
+        game.addObserver(new GameObserver() {
+            @Override
+            public void onTurn(TurnEvent event) {
+                persistentNotifications[0]++;
+            }
+
+            @Override
+            public void onGameOver(GameResult result) {
+            }
+        });
+
+        game.playTurn();
+        game.playTurn();
+
+        assertEquals(1, selfNotifications[0]);
+        assertEquals(2, persistentNotifications[0]);
+    }
+
+    @Test
+    void firewallQuestionMantemAsOpcoesImutaveis() {
+        List<String> options = new ArrayList<>(List.of("A", "B"));
+        FirewallQuestion question = new FirewallQuestion(11, "Pergunta?", options, 0, "Explicação");
+        options.set(0, "Alterada");
+
+        assertEquals("A", question.getOptions().get(0));
+        assertEquals("B) B", question.getOptionLabel(1));
+        assertThrows(UnsupportedOperationException.class,
+                () -> question.getOptions().add("C"));
+    }
 
     @Test
     void entradaManualInvalidaNaoAlteraEstadoNemTurno() {

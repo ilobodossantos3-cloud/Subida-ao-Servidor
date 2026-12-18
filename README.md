@@ -52,7 +52,7 @@ Um turno processa-se sempre pela mesma sequência de passos, em `Game.playTurn()
 | 5 | Aplicar o efeito | Se a casa de chegada for de avanço ou de recuo, o peão passa **uma só vez** para o destino. Nenhum destino de avanço ou de recuo é casa de efeito, por isso não há encadeamento. Se for uma firewall, o turno fica pendente até à resposta (fase 2). |
 | 6 | Guardar e verificar vitória | O peão fica na posição final. Se for a casa 50, o jogador é o Root Master e o jogo termina. |
 | 7 | Passar a vez | `current = (current + 1) % n`. Quando a vez volta ao jogador 1, termina uma ronda; ao fim de 40 rondas sem vencedor, ganha quem estiver mais à frente (empate se houver vários na frente). |
-| 8 | Notificar | O `Game` devolve um `TurnEvent` (jogador, dado, casa de partida, casa de chegada, casa final, mensagem) e avisa os `GameObserver`. A GUI só desenha e escreve no registo. |
+| 8 | Notificar | O `Game` emite um `TurnEvent`; o `GameController` encaminha-o para a GUI, que desenha e escreve no registo. |
 
 Em pseudocódigo (Java):
 
@@ -254,6 +254,14 @@ classDiagram
         +onTurn(TurnEvent)
         +onGameOver(GameResult)
     }
+    class GameController {
+        -Game game
+        -GameObserver observer
+        +start(List~String~, List~Avatar~, Dice)
+        +playTurn(String)
+        +answerFirewall(int)
+        +giveUpFirewall()
+    }
     Cell <|-- NormalCell
     Cell <|-- AdvanceCell
     Cell <|-- ReturnCell
@@ -273,7 +281,11 @@ classDiagram
     Game ..> GameResult
     Game --> GameObserver
     Player --> Avatar
+    GameObserver <|.. GameController
     GameObserver <|.. MainWindow
+    GameController --> Game
+    GameController --> GameObserver
+    MainWindow ..> GameController
     MainWindow *-- BoardPanel
     MainWindow *-- ControlPanel
     MainWindow *-- LogPanel
@@ -296,6 +308,7 @@ classDiagram
 | `RandomDice` / `ManualDice` | Os dois modos de dado, escolhidos no início: aleatório e manual (valor escrito e validado) |
 | `InvalidDiceValueException` | Valor de dado inválido (modo manual) |
 | `Game` | `List<Player>`, turno atual, rondas, ressalto, firewall em duas fases (a resposta é avaliada aqui), deteção do vencedor, reinício |
+| `GameController` | Recebe comandos da interface, encaminha-os para o modelo e retransmite os eventos para a vista |
 | `FirewallQuestion` | Pergunta imutável: enunciado, opções, índice correto e explicação |
 | `QuestionBank` | Perguntas associadas a cada firewall e rotação entre elas |
 | `TurnEvent` | Resumo de um turno, incluindo pergunta pendente e resultado da resposta |
@@ -304,7 +317,7 @@ classDiagram
 
 Conceitos de POO que vamos usar: encapsulamento, classes colaborantes, herança com *overriding* (`Cell`), interfaces e polimorfismo (`Dice`, `Effect`), coleções genéricas (`List<Player>`, `List<Cell>`) e *overloads* justificados: `RandomDice()` / `RandomDice(Random)` (o segundo recebe um gerador com semente para os testes serem repetíveis, sem mudar a lógica do dado) e `Game.start(int)`, `Game.start(List<String>)` e `Game.start(List<String>, List<Avatar>)`.
 
-**Interface gráfica (só desenho, separada do modelo):** `MainWindow`, `BoardPanel`, `ControlPanel`, `DicePanel`, `LogPanel` e `SoundEffects`. O `ControlPanel` mostra os controlos do modo escolhido (botão «Lançar dado» ou campo de texto com botão «Lançar») e chama `Game.playTurn()`; o valor vem sempre do `Dice` do modelo. Quando o `Game` notifica o turno, o `MainWindow` pede ao `DicePanel` para mostrar essa face (a rodar, no modo aleatório) e só depois o `BoardPanel` percorre as casas com passos de 340 ms e termina com uma animação de chegada. O diálogo da firewall é aberto pelo `MainWindow` quando o `Game` devolve um evento pendente; a opção escolhida (ou a desistência) é enviada ao `Game`, que decide o resultado. Sons sintetizados indicam cliques, passos, efeitos, chegada e respostas certas ou erradas; podem ser desligados no painel de controlos.
+**Vista:** `MainWindow`, `BoardPanel`, `ControlPanel`, `DicePanel`, `LogPanel` e `SoundEffects`. O `ControlPanel` apresenta os controlos do modo escolhido e envia os pedidos ao `GameController`, sem chamar a lógica do modelo. O controlador encaminha os lançamentos e respostas de firewall para `Game`, recebendo os eventos e retransmitindo-os à janela. A janela coordena os diálogos e as animações: mostra a face do dado e depois o `BoardPanel` percorre as casas com passos de 340 ms e anima a chegada. Sons sintetizados indicam cliques, passos, efeitos, chegada e respostas certas ou erradas; podem ser desligados no painel de controlos.
 
 ### Estrutura de ficheiros (projeto IntelliJ)
 
@@ -339,6 +352,8 @@ Subida-ao-Servidor-main/
     │   │   ├── TurnEvent.java
     │   │   ├── GameResult.java
     │   │   └── GameObserver.java    (interface)
+    │   ├── controller/
+    │   │   └── GameController.java
     │   └── view/
     │       ├── MainWindow.java      (main)
     │       ├── BoardPanel.java
@@ -349,7 +364,8 @@ Subida-ao-Servidor-main/
     └── test/java/rootaccess/
         ├── BoardTest.java
         ├── GameTest.java
-        └── DiceModeTest.java
+        ├── DiceModeTest.java
+        └── GameControllerTest.java
 ```
 
 
@@ -396,12 +412,13 @@ Já feito (`mvn test`):
 - Fim por limite de rondas, com e sem empate
 - Avatares: associação ao jogador e rejeição de duplicados
 - Reinício
+- Controlador: encaminhamento dos lançamentos e respostas de firewall, propagação de eventos e preservação do jogo atual quando uma nova configuração é inválida (`GameControllerTest`)
 
 Cada teste novo descreve no `@DisplayName` o estado inicial, a entrada e o resultado esperado. Falta fazer o mesmo nos testes antigos.
 
 Ainda por fazer: jogos completos com 2 e 4 jogadores e ordem de turnos com 3 e 4 jogadores; ressalto 48 + 5 → 47 e casas partilhadas através do `Game`; testes de fim de ronda sem reflexão.
 
-Estado atual: **70 testes JUnit, todos a passar** (`mvn test`: 36 em `BoardTest`, 16 em `GameTest`, 18 em `DiceModeTest`).
+Estado atual: **85 testes JUnit, todos a passar** (`mvn test`: 36 em `BoardTest`, 26 em `GameTest`, 18 em `DiceModeTest` e 5 em `GameControllerTest`).
 
 ### Perguntas das firewalls
 
@@ -441,7 +458,7 @@ Requisitos: JDK 17 ou superior e Maven 3.9 ou superior (o `pom.xml` está na rai
 Na raiz do projeto:
 
 ```bash
-mvn test                 # compila e corre os 70 testes JUnit 5
+mvn test                 # compila e corre os 85 testes JUnit 5
 mvn compile exec:java    # abre a interface Swing
 mvn package              # gera target/root-access-0.2.0.jar
 java -jar target/root-access-0.2.0.jar

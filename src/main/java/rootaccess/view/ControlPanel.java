@@ -7,6 +7,7 @@
 //            validação sem alterar o estado e desacoplamento do MainWindow (ver AI_USE.md, secção 3)
 package rootaccess.view;
 
+import rootaccess.controller.GameController;
 import rootaccess.model.Board;
 import rootaccess.model.Game;
 import rootaccess.model.InvalidDiceValueException;
@@ -36,6 +37,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
+import java.util.Objects;
 
 public class ControlPanel extends JPanel {
 
@@ -52,6 +54,7 @@ public class ControlPanel extends JPanel {
     private static final String CARD_MANUAL = "manual";
 
     private Game game;
+    private final GameController controller;
     private final LogPanel logPanel;
     private final Runnable onRestart;
     private final DicePanel dicePanel;
@@ -71,14 +74,12 @@ public class ControlPanel extends JPanel {
     // true quando o dado do jogo é um ManualDice (o jogador escreve o valor).
     private boolean manualMode;
 
-    public ControlPanel(Game game, LogPanel logPanel, Runnable onRestart) {
+    public ControlPanel(GameController controller, LogPanel logPanel, Runnable onRestart) {
         // O painel escreve no registo e pede o reinício a quem o criou.
-        if (logPanel == null || onRestart == null) {
-            throw new IllegalArgumentException("O painel precisa do registo e da ação de reinício");
-        }
-        this.game = game;
-        this.logPanel = logPanel;
-        this.onRestart = onRestart;
+        this.controller = Objects.requireNonNull(controller, "O controlador é obrigatório");
+        this.game = controller.getGame();
+        this.logPanel = Objects.requireNonNull(logPanel, "O registo é obrigatório");
+        this.onRestart = Objects.requireNonNull(onRestart, "A ação de reinício é obrigatória");
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(BG_DARK);
@@ -211,7 +212,7 @@ public class ControlPanel extends JPanel {
 
     public void setGame(Game game) {
         // Troca o modelo por uma partida nova e limpa o dado.
-        this.game = game;
+        this.game = Objects.requireNonNull(game, "O jogo é obrigatório");
         dicePanel.reset();
         animating = false;
         configureDiceMode();
@@ -272,17 +273,14 @@ public class ControlPanel extends JPanel {
 
     // Caminho único para os dois modos: só muda a origem do valor do dado.
     private void playTurn(String manualInput) {
-        // Sem jogo ou com animação em curso não há turno para processar.
-        if (game == null || animating) {
+        // Durante uma animação não há turno novo para processar.
+        if (animating) {
             return;
         }
         Player current = game.getCurrentPlayer();
         try {
-            if (manualInput != null && game.getDice() instanceof ManualDice manual) {
-                manual.setInput(manualInput);
-            }
             // O turno corre uma única vez por pedido; o GameObserver anima-o.
-            game.playTurn();
+            controller.playTurn(manualInput);
             clearFeedback();
             manualField.setText("");
         } catch (InvalidDiceValueException ex) {
@@ -302,11 +300,6 @@ public class ControlPanel extends JPanel {
 
     // Atualiza botões, rótulo do jogador e posições a partir do modelo.
     public void refreshState() {
-        // Ainda não há partida: nada para atualizar além do estado base.
-        if (game == null) {
-            return;
-        }
-
         boolean finished = game.getResult() != null;
         boolean hasPlayers = !game.getPlayers().isEmpty();
         // O dado só responde quando é a vez do jogador, não há animação
@@ -341,9 +334,6 @@ public class ControlPanel extends JPanel {
 
     // Lista das posições com o avatar de cada jogador (dados do modelo).
     public void refreshPositions() {
-        if (game == null) {
-            return;
-        }
         StringBuilder positions = new StringBuilder();
         List<Player> players = game.getPlayers();
         for (Player player : players) {
