@@ -1,10 +1,8 @@
 // Módulo: rootaccess.view.ControlPanel
-// Propósito: estado do turno, dado único (modo aleatório ou manual), controlos
-//            de som, reinício e saída.
-// Aluno: C - Cleiton Muangala (30016337)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - Claude Code: modos de dado aleatório/manual com campo de entrada,
-//            validação sem alterar o estado e desacoplamento do MainWindow (ver AI_USE.md, secção 3)
+// Propósito: Apresenta o estado e os controlos.
+// Aluno: D - Gonçalo Veríssimo
+// Revisor: equipa
+
 package rootaccess.view;
 
 import rootaccess.controller.GameController;
@@ -49,7 +47,6 @@ public class ControlPanel extends JPanel {
     private static final Color TEXT_ERROR = new Color(255, 110, 110);
     private static final Color TEXT_HINT = new Color(120, 145, 160);
 
-    // Nomes dos cartões do CardLayout com os controlos de cada modo.
     private static final String CARD_RANDOM = "aleatorio";
     private static final String CARD_MANUAL = "manual";
 
@@ -62,7 +59,6 @@ public class ControlPanel extends JPanel {
     private final JTextArea positionsArea;
     private final JButton restartButton;
     private final JCheckBox soundToggle;
-    // Controlos do modo aleatório e do modo manual (só um está visível).
     private final JPanel rollControls;
     private final CardLayout rollCards;
     private final JButton randomRollButton;
@@ -71,11 +67,9 @@ public class ControlPanel extends JPanel {
     private final JLabel diceTitle;
     private final JLabel feedbackLabel;
     private boolean animating;
-    // true quando o dado do jogo é um ManualDice (o jogador escreve o valor).
     private boolean manualMode;
 
     public ControlPanel(GameController controller, LogPanel logPanel, Runnable onRestart) {
-        // O painel escreve no registo e pede o reinício a quem o criou.
         this.controller = Objects.requireNonNull(controller, "O controlador é obrigatório");
         this.game = controller.getGame();
         this.logPanel = Objects.requireNonNull(logPanel, "O registo é obrigatório");
@@ -84,30 +78,25 @@ public class ControlPanel extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(BG_DARK);
 
-        // Cartão com o jogador que tem a vez.
         currentPlayerLabel = new JLabel("> -");
         currentPlayerLabel.setFont(new Font("Monospaced", Font.BOLD, 15));
         currentPlayerLabel.setForeground(TEXT_GREEN);
         add(createInfoCard(cardTitle("Jogador Atual"), currentPlayerLabel));
         add(Box.createVerticalStrut(8));
 
-        // Dado único: o cubo mostra sempre o valor que o modelo usou.
         dicePanel = new DicePanel(this::onDieClicked);
         dicePanel.setPreferredSize(new Dimension(210, 150));
 
-        // Modo aleatório: botão explícito (o clique no cubo faz o mesmo).
         randomRollButton = createStyledButton("Lançar dado (aleatório)");
         randomRollButton.addActionListener(event -> rollRandom());
         JPanel randomCard = new JPanel(new BorderLayout());
         randomCard.setBackground(BG_CARD);
         randomCard.add(randomRollButton, BorderLayout.CENTER);
 
-        // Modo manual: campo de texto validado pelo ManualDice do modelo.
         manualField = new JTextField(3);
         manualField.setFont(new Font("Monospaced", Font.BOLD, 14));
         manualField.setToolTipText("Escreve um inteiro de 1 a 6 e carrega em Enter");
         manualField.getAccessibleContext().setAccessibleName("Valor do dado (1 a 6)");
-        // Enter no campo é o mesmo que carregar no botão.
         manualField.addActionListener(event -> rollManual());
         manualRollButton = createStyledButton("Lançar");
         manualRollButton.addActionListener(event -> rollManual());
@@ -127,7 +116,6 @@ public class ControlPanel extends JPanel {
         rollControls.add(randomCard, CARD_RANDOM);
         rollControls.add(manualCard, CARD_MANUAL);
 
-        // Linha de mensagens: dicas do modo e erros de entrada.
         feedbackLabel = new JLabel(" ");
         feedbackLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
 
@@ -138,12 +126,10 @@ public class ControlPanel extends JPanel {
             part.setAlignmentX(Component.LEFT_ALIGNMENT);
             diceBox.add(part);
         }
-        // O título do cartão indica o modo escolhido na configuração.
         diceTitle = cardTitle("Dado");
         add(createInfoCard(diceTitle, diceBox));
         add(Box.createVerticalStrut(8));
 
-        // Lista das posições, agora com o avatar de cada jogador.
         positionsArea = new JTextArea(4, 20);
         positionsArea.setEditable(false);
         positionsArea.setBackground(BG_CARD);
@@ -152,7 +138,6 @@ public class ControlPanel extends JPanel {
         add(createInfoCard(cardTitle("Posição Atual (Casas 0-50)"), positionsArea));
         add(Box.createVerticalStrut(8));
 
-        // Cartão de controlos gerais.
         JPanel controlsBox = new JPanel();
         controlsBox.setLayout(new BoxLayout(controlsBox, BoxLayout.Y_AXIS));
         controlsBox.setBackground(BG_CARD);
@@ -168,34 +153,27 @@ public class ControlPanel extends JPanel {
         controlsBox.add(controlsTitle);
         controlsBox.add(Box.createVerticalStrut(8));
 
-        // O som pode ser desligado sem perder o resto da interação.
         soundToggle = new JCheckBox("Sons ligados", true);
         soundToggle.setFont(new Font("Monospaced", Font.PLAIN, 12));
         soundToggle.setForeground(TEXT_CYAN);
         soundToggle.setBackground(BG_CARD);
         soundToggle.setFocusPainted(false);
         soundToggle.addActionListener(event -> {
-            // O estado global dos efeitos sonoros acompanha a caixa.
             SoundEffects.setEnabled(soundToggle.isSelected());
             if (soundToggle.isSelected()) {
-                // Um clique confirma que o som voltou.
                 SoundEffects.playClick();
             }
         });
         controlsBox.add(soundToggle);
         controlsBox.add(Box.createVerticalStrut(8));
 
-        // Reiniciar abre novamente a configuração de jogadores.
         restartButton = createStyledButton("↻ Reiniciar");
         restartButton.addActionListener(event -> {
-            // O som confirma a ação antes de abrir o diálogo.
             SoundEffects.playClick();
             this.onRestart.run();
         });
-        // Sair encerra a aplicação.
         JButton quitButton = createStyledButton("Sair");
         quitButton.addActionListener(event -> System.exit(0));
-        // Os dois botões lado a lado poupam altura para o registo de eventos.
         JPanel buttonsRow = new JPanel(new GridLayout(1, 2, 6, 0));
         buttonsRow.setBackground(BG_CARD);
         buttonsRow.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -205,13 +183,11 @@ public class ControlPanel extends JPanel {
         controlsBox.add(buttonsRow);
 
         add(controlsBox);
-        // Estado inicial coerente com o dado do jogo recebido.
         configureDiceMode();
         refreshState();
     }
 
     public void setGame(Game game) {
-        // Troca o modelo por uma partida nova e limpa o dado.
         this.game = Objects.requireNonNull(game, "O jogo é obrigatório");
         dicePanel.reset();
         animating = false;
@@ -222,9 +198,7 @@ public class ControlPanel extends JPanel {
         focusRollControl();
     }
 
-    // Mostra os controlos do modo do dado escolhido na configuração.
     private void configureDiceMode() {
-        // O modo é uma propriedade do modelo: o tipo do dado decide-o.
         manualMode = game != null && game.getDice() instanceof ManualDice;
         rollCards.show(rollControls, manualMode ? CARD_MANUAL : CARD_RANDOM);
         dicePanel.setIdleCaption(manualMode ? "ESCREVE 1-6" : "CLICA NO DADO");
@@ -232,11 +206,9 @@ public class ControlPanel extends JPanel {
     }
 
     public void setAnimating(boolean animating, TurnEvent event) {
-        // A flag impede lançamentos enquanto o dado e o avatar se mexem.
         this.animating = animating;
         refreshState();
         if (animating && event != null) {
-            // Sem revelar o destino antes de o dado e o avatar o mostrarem.
             currentPlayerLabel.setText("> " + event.getPlayer().getAvatar().getGlyph() + " "
                     + event.getPlayer().getName() + " a jogar...");
         } else if (!animating) {
@@ -244,16 +216,12 @@ public class ControlPanel extends JPanel {
         }
     }
 
-    // Revela no cubo o valor usado pelo modelo e depois corre "then".
     public void showRoll(TurnEvent event, Runnable then) {
-        // No modo aleatório o cubo roda; no manual o valor já é conhecido.
         dicePanel.showResult(event.getDice(), !manualMode, then);
     }
 
-    // Clique (ou Espaço/Enter) no cubo.
     private void onDieClicked() {
         if (manualMode) {
-            // No modo manual o cubo não sorteia nada: indica o campo de texto.
             showHint("Escreve um valor de 1 a 6 no campo e carrega em Lançar.");
             manualField.requestFocusInWindow();
         } else {
@@ -262,29 +230,23 @@ public class ControlPanel extends JPanel {
     }
 
     private void rollRandom() {
-        // O RandomDice do modelo decide o valor.
         playTurn(null);
     }
 
     private void rollManual() {
-        // O texto vai tal como foi escrito; quem valida é o ManualDice.
         playTurn(manualField.getText());
     }
 
-    // Caminho único para os dois modos: só muda a origem do valor do dado.
     private void playTurn(String manualInput) {
-        // Durante uma animação não há turno novo para processar.
         if (animating) {
             return;
         }
         Player current = game.getCurrentPlayer();
         try {
-            // O turno corre uma única vez por pedido; o GameObserver anima-o.
             controller.playTurn(manualInput);
             clearFeedback();
             manualField.setText("");
         } catch (InvalidDiceValueException ex) {
-            // Entrada inválida: o modelo recusou antes de mudar qualquer estado.
             showError(ex.getMessage());
             logPanel.append("ENTRADA INVÁLIDA: " + ex.getMessage()
                     + " O estado do jogo não mudou; continua a vez de "
@@ -293,46 +255,36 @@ public class ControlPanel extends JPanel {
             manualField.selectAll();
             manualField.requestFocusInWindow();
         } catch (IllegalStateException ex) {
-            // Jogo terminado, ainda não iniciado ou firewall pendente.
             logPanel.append("AVISO: " + ex.getMessage());
         }
     }
 
-    // Atualiza botões, rótulo do jogador e posições a partir do modelo.
     public void refreshState() {
         boolean finished = game.getResult() != null;
         boolean hasPlayers = !game.getPlayers().isEmpty();
-        // O dado só responde quando é a vez do jogador, não há animação
-        // e nenhuma pergunta de firewall está pendente.
         boolean canRoll = hasPlayers && !finished && !animating && !game.isAwaitingFirewall();
         dicePanel.setInteractionEnabled(canRoll);
         randomRollButton.setEnabled(canRoll);
         manualField.setEnabled(canRoll);
         manualRollButton.setEnabled(canRoll);
-        // Reiniciar fica bloqueado apenas durante uma animação.
         restartButton.setEnabled(!animating);
 
         Player current = game.getCurrentPlayer();
         if (finished) {
-            // No fim, o rótulo deixa claro que já não há turnos.
             currentPlayerLabel.setText("> Jogo Terminado");
         } else if (current != null) {
-            // Mostra o avatar e a ronda atual.
             currentPlayerLabel.setText(current.getAvatar().getGlyph() + " "
                     + current.getName() + " (Ronda " + game.getRound()
                     + "/" + Game.MAX_ROUNDS + ")");
         } else {
-            // Antes de iniciar, o painel fica num estado neutro.
             currentPlayerLabel.setText("> -");
         }
 
-        // Durante a animação as posições só mudam quando o avatar chega.
         if (!animating) {
             refreshPositions();
         }
     }
 
-    // Lista das posições com o avatar de cada jogador (dados do modelo).
     public void refreshPositions() {
         StringBuilder positions = new StringBuilder();
         List<Player> players = game.getPlayers();
@@ -342,12 +294,10 @@ public class ControlPanel extends JPanel {
                     .append(": Casa ").append(player.getPosition()).append(" / ")
                     .append(Board.SIZE).append('\n');
         }
-        // trim evita uma linha vazia no fim.
         positionsArea.setText(positions.toString().trim());
     }
 
     private void focusRollControl() {
-        // O teclado fica pronto para o próximo lançamento.
         if (manualMode) {
             manualField.requestFocusInWindow();
         } else {
@@ -366,7 +316,6 @@ public class ControlPanel extends JPanel {
     }
 
     private void clearFeedback() {
-        // No modo manual a linha recorda o que fazer; no aleatório fica vazia.
         if (manualMode) {
             showHint("Escreve 1-6 e carrega em Lançar (ou Enter).");
         } else {
@@ -375,11 +324,9 @@ public class ControlPanel extends JPanel {
     }
 
     private static String escapeHtml(String text) {
-        // A entrada do jogador aparece na mensagem; não pode ser lida como HTML.
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    // Título pequeno em ciano, igual em todos os cartões.
     private JLabel cardTitle(String text) {
         JLabel titleLabel = new JLabel(text);
         titleLabel.setFont(new Font("Monospaced", Font.PLAIN, 11));
@@ -388,7 +335,6 @@ public class ControlPanel extends JPanel {
     }
 
     private JPanel createInfoCard(JLabel titleLabel, JComponent content) {
-        // Cartão com título e conteúdo, reutilizado pelos três blocos.
         JPanel card = new JPanel(new BorderLayout(0, 4));
         card.setBackground(BG_CARD);
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -403,7 +349,6 @@ public class ControlPanel extends JPanel {
     }
 
     private JButton createStyledButton(String text) {
-        // Botão coerente com o terminal: fundo escuro e borda ciano.
         JButton button = new JButton(text);
         button.setFont(new Font("Monospaced", Font.BOLD, 12));
         button.setBackground(new Color(16, 34, 48));

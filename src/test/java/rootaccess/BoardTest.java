@@ -1,9 +1,7 @@
 // Módulo: rootaccess.BoardTest
-// Propósito: testes JUnit 5 do tabuleiro: composição das 50 casas, os 15
-// efeitos, movimento básico (via Board + Player) e casas partilhadas.
-// Aluno: A - Igor Santos (30016495)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Propósito: Testes das casas e do tabuleiro.
+// Revisor: equipa
+
 package rootaccess;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,8 +22,6 @@ class BoardTest {
     void setUp() {
         board = new Board();
     }
-
-    // ---------- composição do tabuleiro ----------
 
     @Test
     void tabuleiroTem50CasasE15Efeitos() {
@@ -74,8 +70,6 @@ class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.getCell(51));
     }
 
-    // ---------- os 15 efeitos ----------
-
     @ParameterizedTest(name = "casa {0} -> {1}")
     @CsvSource({
         "4,13", "8,21", "16,27", "18,6", "22,34", "28,39",
@@ -89,16 +83,13 @@ class BoardTest {
     @ParameterizedTest(name = "firewall {0} fica à espera")
     @ValueSource(ints = {11, 25, 35, 44})
     void firewallMantemOPeaoNaCasaAteAResposta(int casa) {
-        // A firewall continua a ser uma casa de efeito, mas já não recua sozinha.
         assertTrue(board.getCell(casa).hasEffect());
         assertTrue(board.isFirewall(casa));
-        // Antes da pergunta, o tabuleiro devolve a própria casa.
         assertEquals(casa, board.applyEffect(casa));
     }
 
     @Test
     void efeitoAplicaSeUmaSoVez() {
-        // 4 -> 13; aplicar de novo a partir de 13 não muda nada (13 é normal)
         int primeira = board.applyEffect(4);
         assertEquals(13, primeira);
         assertEquals(13, board.applyEffect(primeira));
@@ -122,15 +113,13 @@ class BoardTest {
         assertEquals(ReturnCell.Kind.HONEYPOT, hp.getKind());
     }
 
-    // ---------- movimento básico (casa de chegada + efeito) ----------
-
     @ParameterizedTest(name = "de {0} com dado {1} fica em {2}")
     @CsvSource({
-        "0,3,3",    // movimento normal
-        "1,3,13",   // brecha 4 -> 13
-        "9,2,11",   // firewall 11: fica à espera da pergunta
-        "14,4,6",   // honeypot 18 -> 6
-        "47,3,50"   // chegada exata ao Root
+        "0,3,3",
+        "1,3,13",
+        "9,2,11",
+        "14,4,6",
+        "47,3,50"
     })
     void movimentoSimples(int partida, int dado, int esperado) {
         Player p = new Player("Teste", "verde");
@@ -138,8 +127,6 @@ class BoardTest {
         p.moveTo(board.applyEffect(p.getPosition() + dado));
         assertEquals(esperado, p.getPosition());
     }
-
-    // ---------- casas partilhadas ----------
 
     @Test
     void varioPeoesPodemPartilharAMesmaCasa() {
@@ -161,8 +148,6 @@ class BoardTest {
         assertEquals(13, jogadores.get(0).getPosition());
         assertEquals(13, jogadores.get(1).getPosition());
     }
-
-    // ---------- Player ----------
 
     @Test
     void jogadorComecaForaDoTabuleiro() {
@@ -190,8 +175,6 @@ class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> new Player(" ", "verde"));
         assertThrows(IllegalArgumentException.class, () -> new Player("Ana", null));
     }
-
-    // ---------- validação das casas ----------
 
     @Test
     void avancoExigeDestinoMaiorQueACasa() {

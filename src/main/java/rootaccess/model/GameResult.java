@@ -1,8 +1,8 @@
 // Módulo: rootaccess.model.GameResult
-// Propósito: guarda o vencedor, empate ou classificação no limite de rondas.
+// Propósito: Representa o resultado final.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Revisor: equipa
+
 package rootaccess.model;
 
 import java.util.ArrayList;
@@ -28,6 +28,7 @@ public final class GameResult {
         this.winners = Collections.unmodifiableList(new ArrayList<>(winners));
     }
 
+    // PM
     public static GameResult winner(Player player) {
         if (player == null) {
             throw new IllegalArgumentException("O vencedor é obrigatório");
@@ -35,6 +36,7 @@ public final class GameResult {
         return new GameResult(Type.ROOT_WIN, Collections.singletonList(player));
     }
 
+    // PM
     public static GameResult roundLimit(List<Player> leaders) {
         if (leaders == null || leaders.isEmpty()) {
             throw new IllegalArgumentException("É necessário indicar pelo menos um jogador");
@@ -43,8 +45,15 @@ public final class GameResult {
         return new GameResult(type, leaders);
     }
 
+    // PM
     public Type getType() { return type; }
+
+    // PM
     public List<Player> getWinners() { return winners; }
+
+    // PM
     public boolean isDraw() { return type == Type.DRAW; }
+
+    // PM
     public boolean isRoundLimit() { return type == Type.ROUND_LIMIT || type == Type.DRAW; }
 }

@@ -1,10 +1,8 @@
 // Módulo: rootaccess.model.Cell
-// Propósito: classe abstrata que representa uma casa do tabuleiro (número,
-// nome e zona). As subclasses decidem para onde o peão fica
-// depois de terminar o movimento nessa casa (polimorfismo).
+// Propósito: Representa uma casa do tabuleiro.
 // Aluno: A - Igor Santos (30016495)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Revisor: equipa
+
 package rootaccess.model;
 
 public abstract class Cell {
@@ -29,16 +27,10 @@ public abstract class Cell {
 
     public Zone getZone() { return Zone.of(number); }
 
-    //
-    // Casa onde o peão fica depois de terminar o movimento nesta casa.
-    // Numa casa normal é a própria casa; numa casa de efeito é o destino.
-    //
     public abstract int redirect();
 
-    // Indica se a casa tem efeito (avanço ou recuo).
     public boolean hasEffect() { return false; }
 
-    // Texto para o registo de eventos.
     public abstract String describe();
 
     @Override

@@ -17,7 +17,7 @@
 | **Validação:** entrada manual inválida (`0`, `7`, `abc`, vazio, …) recusada com mensagem, sem alterar o estado; opção inexistente na firewall recusada | Feito | `DiceModeTest`, `GameTest`, [captura](docs/screenshots/03_modo_manual_entrada_invalida.png) |
 | Efeitos de avanço (8 brechas) e recuo (3 honeypots); firewalls com pergunta, avaliada no modelo | Feito | `BoardTest`, `GameTest`, [captura](docs/screenshots/04_firewall_pergunta.png) |
 | Ressalto, vitória exata, limite de 40 rondas, empate, reinício e saída | Feito | `GameTest` |
-| Testes iniciais | **70/70 a passar** | `mvn test` → `Tests run: 70, Failures: 0, Errors: 0` (Board 36, Game 16, DiceMode 18) |
+| Testes iniciais | **85/85 a passar** | `mvn test` → Board 36, Game 26, DiceMode 18, GameController 5 |
 | Conceito artístico | v0 feito | [`docs/artwork/conceito_artistico_v0.png`](docs/artwork/conceito_artistico_v0.png) |
 
 Além dos testes JUnit, a GUI foi verificada com um percurso automático (2 partidas, 32 verificações, 0 falhas): três lançamentos aleatórios, quatro entradas inválidas sem mudar o estado, firewall certa, desistência, honeypot e reinício.
@@ -32,11 +32,10 @@ Além dos testes JUnit, a GUI foi verificada com um percurso automático (2 part
 
 ## 3. O que falta (até 4 de janeiro)
 
-1. Testes: jogos completos com 2 e 4 jogadores, ordem de turnos com 3 e 4, `@DisplayName` (estado/entrada/esperado) nos testes antigos, e tirar a reflexão do teste de rondas.
-2. Modelo: a firewall é um `ReturnCell` que não recua e tem destinos que nunca são usados; deve passar a ter classe própria. `Player.moveTo` é público.
-3. Perguntas: há uma só por firewall e a explicação no registo revela a resposta aos jogadores seguintes.
-4. Cabeçalhos no formato exigido (`/* Module and purpose … AI assistance … */`), campos «Revisor» preenchidos, `AI_USE.md` completo.
-5. Mockup polido, UML final, relatório de 4 páginas, contagem de linhas por aluno (produção e testes em separado), capturas em Windows (verificar os emoji).
+1. Testes: completar cenários integrados com 2 e 4 jogadores e rever os casos antigos para usar `@DisplayName` de forma uniforme.
+2. Modelo: avaliar a separação da firewall num tipo próprio e restringir o acesso a operações mutáveis quando não forem necessárias.
+3. Perguntas: ampliar o banco de perguntas e rever o registo para não repetir explicações excessivas.
+4. Mockup final, UML final, relatório de entrega e contagem de linhas por aluno.
 
 ## 4. Contribuições
 

@@ -1,10 +1,8 @@
 // Módulo: rootaccess.DiceModeTest
-// Propósito: verificações repetíveis dos dois modos de dado (aleatório e manual),
-//            da validação da entrada manual e de que ambos usam a mesma lógica de turno.
-//            Cada teste indica no @DisplayName o estado inicial, a entrada e o resultado esperado.
+// Propósito: Testes dos modos de dado.
 // Aluno: D - Gonçalo Veríssimo
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - Claude Code gerou a primeira versão destes testes (ver AI_USE.md, secção 3)
+// Revisor: equipa
+
 package rootaccess;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,8 +20,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import rootaccess.model.*;
 
 class DiceModeTest {
-
-    // ---------- modo aleatório ----------
 
     @Test
     @DisplayName("Estado: RandomDice com semente 7 | Entrada: 600 lançamentos "
@@ -74,8 +70,6 @@ class DiceModeTest {
     void dadoAleatorioExigeGerador() {
         assertThrows(IllegalArgumentException.class, () -> new RandomDice(null));
     }
-
-    // ---------- modo manual ----------
 
     @ParameterizedTest(name = "entrada \"{0}\" é rejeitada")
     @NullAndEmptySource
@@ -139,8 +133,6 @@ class DiceModeTest {
         assertEquals(0, rui.getPosition());
     }
 
-    // ---------- os dois modos usam a mesma lógica ----------
-
     @Test
     @DisplayName("Estado: dois jogos de 3 jogadores, um aleatório (semente 2026) e outro manual "
             + "| Entrada: no manual escrevem-se os mesmos valores que o aleatório sorteou "
@@ -156,11 +148,9 @@ class DiceModeTest {
         int turns = 0;
         while (randomGame.getResult() == null && turns < 500) {
             TurnEvent randomEvent = randomGame.playTurn();
-            // O manual recebe exatamente o valor que o aleatório produziu.
             manualDice.setInput(Integer.toString(randomEvent.getDice()));
             TurnEvent manualEvent = manualGame.playTurn();
 
-            // As firewalls são respondidas da mesma forma nos dois jogos.
             if (randomEvent.isAwaitingFirewall()) {
                 int answer = randomGame.getPendingQuestion().getCorrectIndex();
                 randomEvent = randomGame.answerFirewall(answer);
@@ -188,7 +178,6 @@ class DiceModeTest {
         assertEquals("manual", manual.getModeName());
     }
 
-    // Posições de todos os jogadores, no formato do modelo: (p1, p2, p3).
     private static List<Integer> positions(Game game) {
         List<Integer> result = new ArrayList<>();
         for (Player player : game.getPlayers()) {

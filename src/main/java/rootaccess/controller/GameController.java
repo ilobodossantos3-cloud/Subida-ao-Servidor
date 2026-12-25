@@ -1,3 +1,8 @@
+// Módulo: rootaccess.controller.GameController
+// Propósito: Liga a interface ao modelo.
+// Aluno: B - Pedro Moroni (30016458)
+// Revisor: equipa
+
 package rootaccess.controller;
 
 import rootaccess.model.Avatar;
@@ -16,16 +21,19 @@ public final class GameController implements GameObserver {
     private Game game;
     private GameObserver observer;
 
+    // PM
     public GameController(Dice dice) {
         setGame(new Game(dice));
     }
 
+    // PM
     public void start(List<String> names, List<Avatar> avatars, Dice dice) {
         Game nextGame = new Game(dice);
         nextGame.start(names, avatars);
         setGame(nextGame);
     }
 
+    // PM
     public void playTurn(String manualInput) throws InvalidDiceValueException {
         if (game.getDice() instanceof ManualDice manualDice) {
             manualDice.setInput(manualInput);
@@ -33,18 +41,22 @@ public final class GameController implements GameObserver {
         game.playTurn();
     }
 
+    // PM
     public TurnEvent answerFirewall(int optionIndex) {
         return game.answerFirewall(optionIndex);
     }
 
+    // PM
     public TurnEvent giveUpFirewall() {
         return game.giveUpFirewall();
     }
 
+    // PM
     public Game getGame() {
         return game;
     }
 
+    // PM
     public void setObserver(GameObserver observer) {
         if (observer == null) {
             throw new IllegalArgumentException("O observador não pode ser nulo");
@@ -53,6 +65,7 @@ public final class GameController implements GameObserver {
     }
 
     @Override
+    // PM
     public void onTurn(TurnEvent event) {
         if (observer != null) {
             observer.onTurn(event);
@@ -60,12 +73,14 @@ public final class GameController implements GameObserver {
     }
 
     @Override
+    // PM
     public void onGameOver(GameResult result) {
         if (observer != null) {
             observer.onGameOver(result);
         }
     }
 
+    // PM
     private void setGame(Game game) {
         if (this.game != null) {
             this.game.removeObserver(this);

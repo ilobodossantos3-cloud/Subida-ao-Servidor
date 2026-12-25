@@ -1,13 +1,15 @@
 // Módulo: rootaccess.model.GameObserver
-// Propósito: recebe atualizações de turno e de fim do jogo sem acoplar o modelo à GUI.
+// Propósito: Recebe eventos do jogo.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Revisor: equipa
+
 package rootaccess.model;
 
 public interface GameObserver {
 
+    // PM
     void onTurn(TurnEvent event);
 
+    // PM
     void onGameOver(GameResult result);
 }

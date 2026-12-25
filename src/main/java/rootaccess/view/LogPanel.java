@@ -1,14 +1,20 @@
 // Módulo: rootaccess.view.LogPanel
-// Propósito: registo de eventos em estilo de terminal, com hora em cada linha.
-// Aluno: C - Cleiton Muangala (30016337)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Propósito: Apresenta o registo de eventos.
+// Aluno: D - Gonçalo Veríssimo
+// Revisor: equipa
+
 package rootaccess.view;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 

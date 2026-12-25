@@ -9,7 +9,7 @@ O grupo desenvolveu a base do projeto: tema, regras, mapa do tabuleiro, modelo d
 | Área | Tipo de apoio | Validação humana |
 |---|---|---|
 | Comentários | Tornar os comentários coerentes por função e por linha nova, usando apenas `//` | Revisão manual e compilação |
-| Testes | Sugestões de casos para firewall, avatares e limite de rondas | Execução de `mvn test` / JUnit; 48/48 |
+| Testes | Sugestões de casos para firewall, avatares e limite de rondas | Execução de `mvn test` / JUnit; 85/85 |
 | GUI | Pequenos ajustes de layout, cores e animação | Teste manual e smoke test headless |
 | Documentação | Estrutura do README, `MILESTONE_2.md`, `EXPLICACAO.md` e listas de melhorias | Leitura e correção pelo grupo |
 | Refatoração | Nomes, extração de métodos e remoção de duplicação | Revisão e testes de regressão |
@@ -58,7 +58,7 @@ Cada aluno deve rever as alterações da sua área e conseguir explicá-las na a
 Antes de cada integração:
 
 1. O código foi compilado com `javac --release 17` (agora com `-encoding UTF-8`, ou com `mvn test`).
-2. Os testes JUnit foram executados (48 testes, 0 falhas, antes das alterações de 24/11; 70 testes, 0 falhas, depois delas).
+2. Os testes JUnit foram executados (48 testes, 0 falhas, antes das alterações de 24/11; 70 testes, 0 falhas, depois delas; 85 testes, 0 falhas, após a revisão atual).
 3. A GUI foi verificada em modo headless para confirmar que o desenho não lança exceções.
 4. As alterações de regras foram refletidas no README e nos testes.
 

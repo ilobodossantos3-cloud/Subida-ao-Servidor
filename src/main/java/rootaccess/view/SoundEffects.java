@@ -1,8 +1,8 @@
 // Módulo: rootaccess.view.SoundEffects
-// Propósito: sintetiza sons curtos da interface sem depender de ficheiros externos.
-// Aluno: C - Cleiton Muangala (30016337)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - ver AI_USE.md
+// Propósito: Gera os efeitos sonoros.
+// Aluno: D - Gonçalo Veríssimo
+// Revisor: equipa
+
 package rootaccess.view;
 
 import javax.sound.sampled.AudioFormat;
@@ -49,39 +49,30 @@ public final class SoundEffects {
         });
     }
 
-    // Confirma a face final do dado com dois toques curtos e ascendentes.
     public static void playDiceReveal() {
         AUDIO_QUEUE.execute(() -> {
-            // Primeiro toque: anuncia o resultado.
             playToneNow(760, 55);
-            // Segundo toque: destaca o número que ficou visível.
             playToneNow(1140, 90);
         });
     }
 
-    // Fanfarra curta usada quando o avatar termina a animação de chegada.
     public static void playArrival() {
         AUDIO_QUEUE.execute(() -> {
-            // Sequência de três notas para dar sensação de conquista.
             playToneNow(660, 60);
             playToneNow(880, 60);
             playToneNow(1320, 120);
         });
     }
 
-    // Confirma que a firewall deixou passar o jogador.
     public static void playFirewallPass() {
         AUDIO_QUEUE.execute(() -> {
-            // Duas notas ascendentes, distintas da chegada normal.
             playToneNow(990, 70);
             playToneNow(1480, 110);
         });
     }
 
-    // Aviso grave quando a resposta à firewall está errada.
     public static void playDenied() {
         AUDIO_QUEUE.execute(() -> {
-            // Descida curta para comunicar recusa sem ser agressiva.
             playToneNow(330, 100);
             playToneNow(220, 150);
         });

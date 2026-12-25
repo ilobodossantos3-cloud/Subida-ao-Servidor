@@ -1,10 +1,8 @@
 // Módulo: rootaccess.view.MainWindow
-// Propósito: janela principal, configuração inicial (jogadores, avatares e
-//            modo do dado), ligação ao modelo e apresentação do fim do jogo.
+// Propósito: Liga a interface ao jogo.
 // Aluno: C - Cleiton Muangala (30016337)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - Claude Code: escolha do modo do dado, sequência dado -> movimento,
-//            resposta à firewall enviada ao modelo (ver AI_USE.md, secção 3)
+// Revisor: equipa
+
 package rootaccess.view;
 
 import rootaccess.controller.GameController;
@@ -49,6 +47,11 @@ import java.util.stream.IntStream;
 public class MainWindow extends JFrame implements GameObserver {
 
     private static final Color BG_MAIN = new Color(6, 10, 16);
+    private static final int CONFIG_ROW_COUNT = 4;
+    private static final int CONFIG_NAME_COLUMN = 1;
+    private static final int CONFIG_AVATAR_COLUMN = 2;
+    private static final int CONFIG_DICE_ROW = 7;
+    private static final int FIRST_PLAYER_ROW = 2;
 
     private final GameController controller;
     private final BoardPanel boardPanel;
@@ -63,16 +66,13 @@ public class MainWindow extends JFrame implements GameObserver {
         setLayout(new BorderLayout(12, 12));
         ((JPanel) getContentPane()).setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        // Jogo vazio até a configuração ser confirmada.
         this.controller = new GameController(new RandomDice());
         this.controller.setObserver(this);
         this.boardPanel = new BoardPanel(controller.getGame());
         this.logPanel = new LogPanel();
-        // O painel de controlo só conhece o registo e a ação de reinício.
         this.controlPanel = new ControlPanel(controller, logPanel,
                 () -> promptNewGameConfiguration());
 
-        // Coluna direita: estado, dado e registo.
         JPanel rightColumn = new JPanel(new BorderLayout(0, 8));
         rightColumn.setBackground(BG_MAIN);
         rightColumn.setPreferredSize(new Dimension(340, 640));
@@ -86,67 +86,60 @@ public class MainWindow extends JFrame implements GameObserver {
         setMinimumSize(new Dimension(1140, 700));
         setLocationRelativeTo(null);
 
-        // A configuração é obrigatória antes de mostrar o tabuleiro.
         if (!promptNewGameConfiguration()) {
             dispose();
         }
     }
 
     public boolean promptNewGameConfiguration() {
-        // Ecrã de configuração: contagem, nomes e avatares.
         JPanel configPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 4, 4, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Quantidade de jogadores permitida pelo modelo.
-        JComboBox<Integer> countCombo = new JComboBox<>(new Integer[]{2, 3, 4});
+        JComboBox<Integer> countCombo =
+                new JComboBox<>(new Integer[]{2, 3, 4});
         JTextField[] nameFields = {
                 new JTextField("Jogador 1", 12),
                 new JTextField("Jogador 2", 12),
                 new JTextField("Jogador 3", 12),
                 new JTextField("Jogador 4", 12)
         };
-        // Lista genérica de combos: evita o array de tipo genérico (raw type).
         List<JComboBox<Avatar>> avatarCombos = new ArrayList<>();
 
-        // Cada jogador arranca com um avatar diferente do catálogo.
-        for (int i = 0; i < 4; i++) {
-            avatarCombos.add(new JComboBox<>(Avatar.values()));
-            avatarCombos.get(i).setSelectedItem(Avatar.at(i));
+        for (int i = 0; i < CONFIG_ROW_COUNT; i++) {
+            JComboBox<Avatar> avatarCombo = new JComboBox<>(Avatar.values());
+            avatarCombo.setSelectedItem(Avatar.at(i));
+            avatarCombos.add(avatarCombo);
         }
 
-        // Cabeçalho da grelha de jogadores.
         gbc.gridx = 0;
         gbc.gridy = 0;
         configPanel.add(new JLabel("Número de jogadores (2-4):"), gbc);
-        gbc.gridx = 1;
+        gbc.gridx = CONFIG_NAME_COLUMN;
         gbc.gridwidth = 2;
         configPanel.add(countCombo, gbc);
         gbc.gridwidth = 1;
 
-        // gridx volta a 0: sem isto "Jogador" e "Nome" ficavam na mesma célula.
         gbc.gridy = 1;
         gbc.gridx = 0;
         configPanel.add(headerLabel("Jogador"), gbc);
-        gbc.gridx = 1;
+        gbc.gridx = CONFIG_NAME_COLUMN;
         configPanel.add(headerLabel("Nome"), gbc);
-        gbc.gridx = 2;
+        gbc.gridx = CONFIG_AVATAR_COLUMN;
         configPanel.add(headerLabel("Avatar"), gbc);
 
-        // Uma linha por jogador: número, nome e avatar.
-        for (int i = 0; i < 4; i++) {
-            gbc.gridy = i + 2;
+        for (int i = 0; i < CONFIG_ROW_COUNT; i++) {
+            gbc.gridy = i + FIRST_PLAYER_ROW;
             gbc.gridx = 0;
             configPanel.add(new JLabel("Jogador " + (i + 1) + ":"), gbc);
-            gbc.gridx = 1;
+            gbc.gridx = CONFIG_NAME_COLUMN;
             configPanel.add(nameFields[i], gbc);
-            gbc.gridx = 2;
+            gbc.gridx = CONFIG_AVATAR_COLUMN;
             configPanel.add(avatarCombos.get(i), gbc);
         }
 
-        // Nota que explica a exigência de avatares distintos.
         gbc.gridy = 6;
         gbc.gridx = 0;
         gbc.gridwidth = 3;
@@ -156,7 +149,6 @@ public class MainWindow extends JFrame implements GameObserver {
         configPanel.add(note, gbc);
         gbc.gridwidth = 1;
 
-        // Modo do dado, escolhido no início e válido para toda a partida.
         JRadioButton randomMode = new JRadioButton("Aleatório (o jogo sorteia 1-6)", true);
         JRadioButton manualMode = new JRadioButton("Manual (o jogador escreve 1-6)");
         ButtonGroup diceModes = new ButtonGroup();
@@ -165,20 +157,18 @@ public class MainWindow extends JFrame implements GameObserver {
         JPanel diceModeRow = new JPanel(new GridLayout(1, 2, 8, 0));
         diceModeRow.add(randomMode);
         diceModeRow.add(manualMode);
-        gbc.gridy = 7;
+        gbc.gridy = CONFIG_DICE_ROW;
         gbc.gridx = 0;
         configPanel.add(headerLabel("Modo do dado"), gbc);
-        gbc.gridx = 1;
+        gbc.gridx = CONFIG_NAME_COLUMN;
         gbc.gridwidth = 2;
         configPanel.add(diceModeRow, gbc);
         gbc.gridwidth = 1;
 
-        // Os campos dos jogadores inativos começam desligados.
         updatePlayerRows(countCombo, nameFields, avatarCombos);
         countCombo.addActionListener(event ->
                 updatePlayerRows(countCombo, nameFields, avatarCombos));
 
-        // Repete o diálogo se houver avatares repetidos.
         while (true) {
             int option = JOptionPane.showConfirmDialog(
                     this,
@@ -187,7 +177,6 @@ public class MainWindow extends JFrame implements GameObserver {
                     JOptionPane.OK_CANCEL_OPTION,
                     JOptionPane.PLAIN_MESSAGE
             );
-            // Cancelar mantém o jogo anterior, se existir.
             if (option != JOptionPane.OK_OPTION) {
                 return false;
             }
@@ -198,7 +187,6 @@ public class MainWindow extends JFrame implements GameObserver {
             Set<Avatar> used = EnumSet.noneOf(Avatar.class);
             int duplicate = -1;
 
-            // Lê apenas as linhas ativas.
             for (int i = 0; i < playerCount; i++) {
                 String rawName = nameFields[i].getText().trim();
                 names.add(rawName.isEmpty() ? "Jogador " + (i + 1) : rawName);
@@ -209,7 +197,6 @@ public class MainWindow extends JFrame implements GameObserver {
                 }
             }
 
-            // Dois avatares iguais tornam os peões confusos; pede nova escolha.
             if (duplicate >= 0) {
                 JOptionPane.showMessageDialog(
                         this,
@@ -221,12 +208,12 @@ public class MainWindow extends JFrame implements GameObserver {
                 continue;
             }
 
-            // Os dois modos usam a mesma lógica de turno; só muda o Dice do modelo.
-            Dice selectedDice = manualMode.isSelected() ? new ManualDice() : new RandomDice();
+            Dice selectedDice = manualMode.isSelected()
+                    ? new ManualDice()
+                    : new RandomDice();
             controller.start(names, avatars, selectedDice);
             pendingGameOver = null;
 
-            // Reaponta as vistas para a partida nova.
             boardPanel.setGame(controller.getGame());
             controlPanel.setGame(controller.getGame());
             logPanel.clear();
@@ -234,7 +221,6 @@ public class MainWindow extends JFrame implements GameObserver {
                     + (manualMode.isSelected()
                     ? "Escreve um valor de 1 a 6 e carrega em Lançar."
                     : "Clica no dado ou no botão para lançar."));
-            // Lista os avatares escolhidos para o registo inicial ficar completo.
             String roster = IntStream.range(0, names.size())
                     .mapToObj(i -> avatars.get(i).getGlyph() + " " + names.get(i))
                     .collect(Collectors.joining(", "));
@@ -244,20 +230,17 @@ public class MainWindow extends JFrame implements GameObserver {
         }
     }
 
-    private void updatePlayerRows(JComboBox<Integer> countCombo,
-                                  JTextField[] nameFields,
-                                  List<JComboBox<Avatar>> avatarCombos) {
-        // Os quatro arrays têm sempre o mesmo tamanho.
+    private static void updatePlayerRows(JComboBox<Integer> countCombo,
+                                         JTextField[] nameFields,
+                                         List<JComboBox<Avatar>> avatarCombos) {
         int count = (Integer) countCombo.getSelectedItem();
-        for (int i = 0; i < 4; i++) {
-            // Só as linhas dos jogadores ativos aceitam edição.
+        for (int i = 0; i < CONFIG_ROW_COUNT; i++) {
             boolean active = i < count;
             nameFields[i].setEnabled(active);
             avatarCombos.get(i).setEnabled(active);
         }
     }
-    private JLabel headerLabel(String text) {
-        // Cabeçalhos discretos, alinhados com o tema.
+    private static JLabel headerLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Monospaced", Font.BOLD, 11));
         label.setForeground(new Color(90, 200, 220));
@@ -267,42 +250,29 @@ public class MainWindow extends JFrame implements GameObserver {
     @Override
     public void onTurn(TurnEvent event) {
         if (event == null) { return; }
-        // A animação bloqueia o dado até o avatar parar.
         controlPanel.setAnimating(true, event);
         if (event.getFirewallCorrect() == null) {
-            // Lançamento novo: o modelo já moveu o peão, mas a vista mostra
-            // primeiro a face do dado e só depois o percurso.
             boardPanel.holdAtStart(event);
             controlPanel.showRoll(event, () -> presentTurn(event));
         } else {
-            // Resposta à firewall: não há dado novo para mostrar.
             presentTurn(event);
         }
     }
 
-    // Escreve o turno no registo e anima o avatar; no fim, pergunta a firewall
-    // (se houver) ou liberta os controlos.
     private void presentTurn(TurnEvent event) {
-        // O modelo já produziu a mensagem completa do turno.
         if (!event.getMessage().isEmpty()) {
             logPanel.append(event.getMessage());
         }
-        // Resposta errada leva um som grave; a certa é tratada como efeito.
         if (Boolean.FALSE.equals(event.getFirewallCorrect())) {
             SoundEffects.playDenied();
         }
-        // Ao passar a firewall com sucesso, o som é de passagem, não de efeito normal.
         Runnable effectSound = event.getFirewallCorrect() != null
                 ? SoundEffects::playFirewallPass
                 : SoundEffects::playEvent;
         boardPanel.animateTurn(event, SoundEffects::playStep, effectSound, () -> {
-            // Primeiro evento: o avatar chegou à firewall e falta responder.
             if (event.isAwaitingFirewall()) {
                 controlPanel.refreshPositions();
-                // O diálogo é modal; os controlos continuam bloqueados.
                 OptionalInt choice = askFirewall(event.getQuestion());
-                // O modelo decide se a resposta está certa; a vista só envia a escolha.
-                // A resposta gera um novo TurnEvent, que relança a animação.
                 if (choice.isPresent()) {
                     controller.answerFirewall(choice.getAsInt());
                 } else {
@@ -310,7 +280,6 @@ public class MainWindow extends JFrame implements GameObserver {
                 }
                 return;
             }
-            // Evento final: liberta os controlos e mostra o fim, se existir.
             controlPanel.setAnimating(false, null);
             if (pendingGameOver != null) {
                 GameResult result = pendingGameOver;
@@ -320,15 +289,11 @@ public class MainWindow extends JFrame implements GameObserver {
         });
     }
 
-    // Mostra a pergunta e devolve o índice escolhido (0 = A), ou vazio se o
-    // jogador desistir. A correção da resposta é feita pelo Game.
     private OptionalInt askFirewall(FirewallQuestion question) {
-        // O enunciado vem do banco e é escapado para o HTML do JLabel.
         JLabel prompt = new JLabel("<html><body style='width:360px'>"
                 + escapeHtml(question.getPrompt()) + "</body></html>");
         prompt.setFont(new Font("SansSerif", Font.BOLD, 13));
 
-        // Uma opção por linha, com letras A-D vindas do modelo.
         JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 4, 4));
         ButtonGroup group = new ButtonGroup();
         JRadioButton[] buttons = new JRadioButton[question.getOptions().size()];
@@ -339,22 +304,18 @@ public class MainWindow extends JFrame implements GameObserver {
             optionsPanel.add(buttons[i]);
         }
 
-        // Recorda a regra sem revelar a resposta.
         JLabel hint = new JLabel("Acertar: avança 1 casa. Errar ou desistir: ficas na firewall.");
         hint.setFont(new Font("SansSerif", Font.ITALIC, 11));
         hint.setForeground(new Color(120, 145, 160));
 
-        // Composição final do diálogo.
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.add(prompt, BorderLayout.NORTH);
         panel.add(optionsPanel, BorderLayout.CENTER);
         panel.add(hint, BorderLayout.SOUTH);
 
-        // Nome da casa para o título (ex.: "Firewall perimetral").
         Game game = controller.getGame();
         String cellName = game.getBoard().getCell(question.getFirewallCell()).getName();
         String title = "Firewall — " + question.getFirewallCell() + " " + cellName;
-        // Botões explícitos: a desistência é uma escolha visível, não um efeito escondido.
         Object[] actions = {"Responder", "Desistir (conta como errada)"};
 
         while (true) {
@@ -368,11 +329,9 @@ public class MainWindow extends JFrame implements GameObserver {
                     actions,
                     actions[0]
             );
-            // Desistir ou fechar a janela conta como resposta errada (regra do grupo).
             if (choice != 0) {
                 return OptionalInt.empty();
             }
-            // Procura a opção marcada; sem escolha, insiste sem mudar o jogo.
             for (int i = 0; i < buttons.length; i++) {
                 if (buttons[i].isSelected()) {
                     return OptionalInt.of(i);
@@ -387,43 +346,36 @@ public class MainWindow extends JFrame implements GameObserver {
         }
     }
 
-    private String escapeHtml(String text) {
-        // Evita que caracteres especiais quebrem o HTML do enunciado.
+    private static String escapeHtml(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     @Override
     public void onGameOver(GameResult result) {
-        // Guarda o resultado para o callback da animação o apresentar.
         pendingGameOver = result;
     }
 
     private void showGameOver(GameResult result) {
-        // Atualiza os painéis antes de abrir a mensagem final.
         controlPanel.refreshState();
         boardPanel.repaint();
 
-        // Sem resultado não há mensagem para mostrar.
         if (result == null) {
             return;
         }
 
         String endMessage;
         if (result.isDraw()) {
-            // Empate: lista todos os líderes empatados.
             String tiedNames = result.getWinners().stream()
                     .map(player -> player.getAvatar().getGlyph() + " " + player.getName())
                     .collect(Collectors.joining(", "));
             endMessage = "Fim às " + Game.MAX_ROUNDS + " rondas! Empate na frente entre: "
                     + tiedNames + ".";
         } else if (result.isRoundLimit()) {
-            // Limite de rondas com um único líder.
             Player leader = result.getWinners().get(0);
             endMessage = "Fim às " + Game.MAX_ROUNDS + " rondas! "
                     + leader.getAvatar().getGlyph() + " " + leader.getName()
                     + " ficou em primeiro lugar.";
         } else {
-            // Vitória normal na casa Root.
             Player winner = result.getWinners().get(0);
             endMessage = "🏆 ROOT MASTER! " + winner.getAvatar().getGlyph() + " "
                     + winner.getName() + " conquistou o servidor Root!";
@@ -443,7 +395,6 @@ public class MainWindow extends JFrame implements GameObserver {
     }
 
     public static void main(String[] args) {
-        // A GUI Swing corre sempre na Event Dispatch Thread.
         SwingUtilities.invokeLater(() -> {
             MainWindow window = new MainWindow();
             if (window.isDisplayable()) {

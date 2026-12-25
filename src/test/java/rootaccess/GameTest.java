@@ -1,9 +1,8 @@
 // Módulo: rootaccess.GameTest
-// Propósito: testes de turnos, validação do dado, ressalto e fim do jogo.
+// Propósito: Testes do motor do jogo.
 // Aluno: B - Pedro Moroni (30016458)
-// Revisor: equipa — revisão cruzada concluída
-// Uso de IA: Sim - Claude Code: adaptação a answerFirewall(int) e testes da resposta
-//            no modelo e da firewall 35 (ver AI_USE.md, secção 3)
+// Revisor: equipa
+
 package rootaccess;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,6 +19,7 @@ import rootaccess.model.*;
 class GameTest {
 
     @Test
+    // PM
     void startComQuatroJogadoresCriaAvataresDistintos() {
         Game game = new Game(() -> 1);
 
@@ -35,6 +35,7 @@ class GameTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1, 5})
+    // PM
     void startComNumeroDeJogadoresInvalidoPreservaOJogo(int playerCount) {
         Game game = new Game(() -> 1);
         game.start(List.of("Ana", "Rui"));
@@ -52,6 +53,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void observadorPodeRemoverSeDuranteNotificacao() throws InvalidDiceValueException {
         Game game = new Game(() -> 1);
         game.start(List.of("Ana", "Rui"));
@@ -59,23 +61,27 @@ class GameTest {
         int[] persistentNotifications = {0};
         GameObserver selfRemovingObserver = new GameObserver() {
             @Override
+            // PM
             public void onTurn(TurnEvent event) {
                 selfNotifications[0]++;
                 game.removeObserver(this);
             }
 
             @Override
+            // PM
             public void onGameOver(GameResult result) {
             }
         };
         game.addObserver(selfRemovingObserver);
         game.addObserver(new GameObserver() {
             @Override
+            // PM
             public void onTurn(TurnEvent event) {
                 persistentNotifications[0]++;
             }
 
             @Override
+            // PM
             public void onGameOver(GameResult result) {
             }
         });
@@ -88,6 +94,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void firewallQuestionMantemAsOpcoesImutaveis() {
         List<String> options = new ArrayList<>(List.of("A", "B"));
         FirewallQuestion question = new FirewallQuestion(11, "Pergunta?", options, 0, "Explicação");
@@ -100,6 +107,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void entradaManualInvalidaNaoAlteraEstadoNemTurno() {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -115,6 +123,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void turnoAplicaEfeitoDeAvancoUmaVez() throws InvalidDiceValueException {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -130,6 +139,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void ultrapassagemRessalta() throws InvalidDiceValueException {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -145,6 +155,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void ressaltoMaximoNuncaCaiNumaCasaDeFirewall() throws InvalidDiceValueException {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -159,6 +170,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void chegadaExataTerminaOJogoENotificaObservadores() throws InvalidDiceValueException {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -169,9 +181,11 @@ class GameTest {
         GameResult[] observedResult = new GameResult[1];
         game.addObserver(new GameObserver() {
             @Override
+            // PM
             public void onTurn(TurnEvent event) { }
 
             @Override
+            // PM
             public void onGameOver(GameResult result) {
                 observedResult[0] = result;
             }
@@ -186,33 +200,29 @@ class GameTest {
     }
 
     @Test
+    // PM
     void avataresEscolhidosFicamAssociadosAosJogadores() {
-        // Um dado manual evita aleatoriedade no arranque do teste.
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
-        // Arranca com dois avatares diferentes e explícitos.
         game.start(List.of("Ana", "Rui"), List.of(Avatar.GHOST, Avatar.BOT));
 
-        // Cada jogador guarda precisamente o avatar que recebeu.
         assertEquals(Avatar.GHOST, game.getPlayers().get(0).getAvatar());
         assertEquals(Avatar.BOT, game.getPlayers().get(1).getAvatar());
     }
 
     @Test
+    // PM
     void avataresRepetidosSaoRejeitados() {
-        // O modelo também protege contra duplicados, não só a GUI.
         Game game = new Game(() -> 1);
-        // Dois jogadores não podem partilhar o mesmo avatar.
         assertThrows(IllegalArgumentException.class,
                 () -> game.start(List.of("Ana", "Rui"),
                         List.of(Avatar.GHOST, Avatar.GHOST)));
-        // A partida anterior (vazia) não ficou parcialmente iniciada.
         assertTrue(game.getPlayers().isEmpty());
     }
 
     @Test
+    // PM
     void firewallPedePerguntaEAcertarAvancaUmaCasa() throws Exception {
-        // Chega à firewall 11 com um lançamento controlado.
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
         game.start(List.of("Ana", "Rui"));
@@ -220,7 +230,6 @@ class GameTest {
         ana.moveTo(10);
         dice.setInput("1");
 
-        // O primeiro evento fica pendente, sem passar a vez.
         TurnEvent waiting = game.playTurn();
         assertTrue(waiting.isAwaitingFirewall());
         assertNotNull(waiting.getQuestion());
@@ -229,21 +238,18 @@ class GameTest {
         assertEquals(11, ana.getPosition());
         assertSame(ana, game.getCurrentPlayer());
 
-        // Enquanto a pergunta está aberta, o dado não pode lançar de novo.
         assertThrows(IllegalStateException.class, game::playTurn);
 
-        // A resposta certa liberta a passagem para a casa seguinte.
         TurnEvent resolved = game.answerFirewall(correctOption(game));
         assertEquals(12, ana.getPosition());
         assertFalse(resolved.isAwaitingFirewall());
         assertEquals(Boolean.TRUE, resolved.getFirewallCorrect());
-        // Só agora a vez passa ao jogador seguinte.
         assertNotSame(ana, game.getCurrentPlayer());
     }
 
     @Test
+    // PM
     void firewallComRespostaErradaMantemOPeaoNoSitio() throws Exception {
-        // Mesmo cenário, mas com resposta errada.
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
         game.start(List.of("Ana", "Rui"));
@@ -251,11 +257,9 @@ class GameTest {
         ana.moveTo(10);
         dice.setInput("1");
 
-        // A pergunta abre na casa 11.
         game.playTurn();
         TurnEvent resolved = game.answerFirewall(wrongOption(game));
 
-        // O peão fica retido e o turno passa na mesma.
         assertEquals(11, ana.getPosition());
         assertEquals(Boolean.FALSE, resolved.getFirewallCorrect());
         assertFalse(game.isAwaitingFirewall());
@@ -263,24 +267,22 @@ class GameTest {
     }
 
     @Test
+    // PM
     void todasAsFirewallsTemPerguntasValidas() {
-        // O banco cobre exatamente as quatro firewalls do tabuleiro.
         QuestionBank bank = new QuestionBank();
         assertEquals(4, bank.size());
         for (int cell : List.of(11, 25, 35, 44)) {
-            // Cada casa tem pelo menos uma pergunta associada.
             assertTrue(bank.hasQuestion(cell), "Falta pergunta para a firewall " + cell);
             FirewallQuestion question = bank.nextFor(cell);
             assertEquals(cell, question.getFirewallCell());
-            // O índice da resposta correta tem de existir nas opções.
             assertTrue(question.getCorrectIndex() >= 0);
             assertTrue(question.getCorrectIndex() < question.getOptions().size());
-            // A explicação é usada no registo de eventos.
             assertFalse(question.getExplanation().isBlank());
         }
     }
 
     @Test
+    // PM
     void reiniciarMantemJogadoresMasLimpaEstadoDaPartida() throws InvalidDiceValueException {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -298,24 +300,20 @@ class GameTest {
     }
 
     @Test
+    // PM
     void terminaEmEmpateQuandoChegaAoLimiteDeRondas() throws Exception {
-        // Arranca uma partida normal e deixa a vez no segundo jogador.
         Game game = new Game(() -> 1);
         game.start(List.of("Ana", "Rui"));
         game.playTurn();
-        // Em vez de simular 80 turnos, coloca a ronda já na última.
         setRound(game, Game.MAX_ROUNDS);
 
-        // Os dois jogadores ficam empatados na firewall 11 depois da resposta.
         game.getPlayers().get(0).moveTo(11);
         Player second = game.getCurrentPlayer();
         second.moveTo(10);
         TurnEvent waiting = game.playTurn();
         assertTrue(waiting.isAwaitingFirewall());
-        // A resposta errada mantém o segundo jogador na casa 11.
         game.answerFirewall(wrongOption(game));
 
-        // O limite de rondas produz empate entre os dois líderes.
         assertEquals(Game.MAX_ROUNDS, game.getRound());
         assertTrue(game.getResult().isRoundLimit());
         assertTrue(game.getResult().isDraw());
@@ -323,8 +321,8 @@ class GameTest {
     }
 
     @Test
+    // PM
     void limiteDeRondasComUmSoLiderNaoEEmpate() throws Exception {
-        // Prepara a última ronda com o segundo jogador a chegar à frente.
         Game game = new Game(() -> 1);
         game.start(List.of("Ana", "Rui"));
         game.playTurn();
@@ -333,11 +331,9 @@ class GameTest {
         Player second = game.getCurrentPlayer();
         second.moveTo(10);
 
-        // O segundo jogador fica na firewall 11, à frente da Ana.
         game.playTurn();
         game.answerFirewall(wrongOption(game));
 
-        // Um único líder produz ROUND_LIMIT, não DRAW.
         assertTrue(game.getResult().isRoundLimit());
         assertFalse(game.getResult().isDraw());
         assertSame(second, game.getResult().getWinners().get(0));
@@ -346,6 +342,8 @@ class GameTest {
     @Test
     @DisplayName("Estado: Ana na casa 10, pergunta da firewall 11 aberta | Entrada: opções -1 e 4 "
             + "| Esperado: IllegalArgumentException, pergunta continua aberta, Ana na 11 e com a vez")
+
+    // PM
     void opcaoInexistenteNaFirewallNaoAlteraOEstado() throws Exception {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -367,6 +365,8 @@ class GameTest {
     @Test
     @DisplayName("Estado: pergunta da firewall 11 aberta | Entrada: desistir "
             + "| Esperado: conta como errada, Ana fica na 11 e a vez passa ao Rui")
+
+    // PM
     void desistirDaFirewallContaComoRespostaErrada() throws Exception {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -387,6 +387,8 @@ class GameTest {
     @Test
     @DisplayName("Estado: sem pergunta pendente | Entrada: responder ou desistir "
             + "| Esperado: IllegalStateException")
+
+    // PM
     void responderSemPerguntaPendenteERecusado() {
         Game game = new Game(new ManualDice());
         game.start(List.of("Ana", "Rui"));
@@ -395,6 +397,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void nomesVaziosSaoRejeitadosSemCorromperPartidaAnterior() {
         Game game = new Game(new ManualDice());
         game.start(List.of("Ana", "Rui"));
@@ -406,6 +409,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void reiniciarLimpaUmaFirewallPendente() throws Exception {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -425,6 +429,7 @@ class GameTest {
     }
 
     @Test
+    // PM
     void ronda40ComFirewallPendenteTerminaAposRespostaErrada() throws Exception {
         Game game = new Game(() -> 1);
         game.start(List.of("Ana", "Rui"));
@@ -450,6 +455,8 @@ class GameTest {
     @Test
     @DisplayName("Estado: Ana na casa 34 | Entrada: dado 1 e resposta certa na firewall 35 "
             + "| Esperado: Ana fica na 36 (Kerberoasting não se aplica: sem encadeamento)")
+
+    // PM
     void respostaCertaNaFirewall35NaoEncadeiaKerberoasting() throws Exception {
         ManualDice dice = new ManualDice();
         Game game = new Game(dice);
@@ -461,26 +468,24 @@ class GameTest {
 
         TurnEvent resolved = game.answerFirewall(correctOption(game));
 
-        // A casa 36 é de avanço (-> 46), mas o +1 da firewall não aplica efeitos.
         assertTrue(game.getBoard().getCell(36).hasEffect());
         assertEquals(36, resolved.getFinalPos());
         assertEquals(36, ana.getPosition());
     }
 
-    // Índice da opção certa da pergunta pendente.
+    // PM
     private static int correctOption(Game game) {
         return game.getPendingQuestion().getCorrectIndex();
     }
 
-    // Um índice válido mas errado (a opção a seguir à certa).
+    // PM
     private static int wrongOption(Game game) {
         FirewallQuestion question = game.getPendingQuestion();
         return (question.getCorrectIndex() + 1) % question.getOptions().size();
     }
 
-    // Ajusta a ronda por reflexão para não simular 40 rondas completas.
+    // PM
     private static void setRound(Game game, int round) throws ReflectiveOperationException {
-        // O campo é privado porque só o motor deve controlar a ronda.
         Field field = Game.class.getDeclaredField("round");
         field.setAccessible(true);
         field.setInt(game, round);

@@ -1,3 +1,8 @@
+// Módulo: rootaccess.GameControllerTest
+// Propósito: Testes do controlador do jogo.
+// Aluno: B - Pedro Moroni (30016458)
+// Revisor: equipa
+
 package rootaccess;
 
 import org.junit.jupiter.api.Test;
@@ -20,16 +25,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class GameControllerTest {
 
     @Test
+    // PM
     void lancamentoManualAtualizaModeloEEncaminhaEvento() throws InvalidDiceValueException {
         GameController controller = new GameController(() -> 1);
         TurnEvent[] observed = new TurnEvent[1];
         controller.setObserver(new GameObserver() {
             @Override
+            // PM
             public void onTurn(TurnEvent event) {
                 observed[0] = event;
             }
 
             @Override
+            // PM
             public void onGameOver(GameResult result) {
             }
         });
@@ -44,6 +52,7 @@ class GameControllerTest {
     }
 
     @Test
+    // PM
     void entradaManualInvalidaNaoAlteraEstadoDoJogo() {
         GameController controller = new GameController(new ManualDice());
         controller.start(List.of("Ana", "Rui"), List.of(Avatar.GHOST, Avatar.BOT),
@@ -59,6 +68,7 @@ class GameControllerTest {
     }
 
     @Test
+    // PM
     void respostaDeFirewallEEncaminhadaAoModelo() throws InvalidDiceValueException {
         GameController controller = new GameController(new ManualDice());
         controller.start(List.of("Ana", "Rui"), List.of(Avatar.GHOST, Avatar.BOT),
@@ -76,6 +86,7 @@ class GameControllerTest {
     }
 
     @Test
+    // PM
     void arranqueInvalidoMantemOModeloAnterior() {
         GameController controller = new GameController(() -> 1);
         Game previousGame = controller.getGame();
@@ -88,6 +99,7 @@ class GameControllerTest {
     }
 
     @Test
+    // PM
     void fimDeJogoEEncaminhadoParaOVista() throws InvalidDiceValueException {
         GameController controller = new GameController(new ManualDice());
         controller.start(List.of("Ana", "Rui"), List.of(Avatar.GHOST, Avatar.BOT),
@@ -95,10 +107,12 @@ class GameControllerTest {
         GameResult[] observed = new GameResult[1];
         controller.setObserver(new GameObserver() {
             @Override
+            // PM
             public void onTurn(TurnEvent event) {
             }
 
             @Override
+            // PM
             public void onGameOver(GameResult result) {
                 observed[0] = result;
             }
