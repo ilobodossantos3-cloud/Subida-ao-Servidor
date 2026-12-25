@@ -27,6 +27,7 @@ public final class GameController implements GameObserver {
     }
 
     // PM
+    /** Prepara uma nova partida e substitui o modelo atual apenas após o arranque. */
     public void start(List<String> names, List<Avatar> avatars, Dice dice) {
         Game nextGame = new Game(dice);
         nextGame.start(names, avatars);
@@ -34,6 +35,7 @@ public final class GameController implements GameObserver {
     }
 
     // PM
+    /** Encaminha a jogada, fornecendo a entrada apenas quando o dado é manual. */
     public void playTurn(String manualInput) throws InvalidDiceValueException {
         if (game.getDice() instanceof ManualDice manualDice) {
             manualDice.setInput(manualInput);
@@ -81,6 +83,7 @@ public final class GameController implements GameObserver {
     }
 
     // PM
+    /** Troca o modelo e mantém o controlador inscrito como observador do jogo ativo. */
     private void setGame(Game game) {
         if (this.game != null) {
             this.game.removeObserver(this);

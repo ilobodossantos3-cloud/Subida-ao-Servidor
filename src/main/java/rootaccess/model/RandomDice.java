@@ -22,6 +22,7 @@ public class RandomDice implements Dice {
         this.random = random;
     }
 
+    /** Gera um valor aleatório dentro das seis faces do dado. */
     @Override
     public int roll() {
         return random.nextInt(6) + 1;

@@ -69,6 +69,7 @@ public final class TurnEvent {
     public Boolean getFirewallCorrect() { return firewallCorrect; }
 
     // PM
+    /** Indica que o turno aguarda uma resposta, em vez de já a ter resolvido. */
     public boolean isAwaitingFirewall() {
         return question != null && firewallCorrect == null;
     }

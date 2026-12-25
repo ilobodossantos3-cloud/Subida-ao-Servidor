@@ -10,6 +10,7 @@ public abstract class Cell {
     private final int number;
     private final String name;
 
+    /** Inicializa uma casa apenas com número e nome válidos. */
     protected Cell(int number, String name) {
         if (number < 1 || number > Board.SIZE) {
             throw new IllegalArgumentException("Número de casa inválido: " + number);

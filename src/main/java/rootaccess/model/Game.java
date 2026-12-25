@@ -76,6 +76,7 @@ public class Game {
     }
 
     // PM
+    /** Cria jogadores e reinicia os dados da partida após validar toda a configuração. */
     public void start(List<String> names, List<Avatar> avatars) {
         if (names == null || names.size() < MIN_PLAYERS || names.size() > MAX_PLAYERS) {
             throw new IllegalArgumentException("O jogo precisa de 2 a 4 jogadores");
@@ -105,6 +106,7 @@ public class Game {
     }
 
     // PM
+    /** Executa um turno, incluindo o ressalto no Root, efeitos e verificação de vitória. */
     public TurnEvent playTurn() throws InvalidDiceValueException {
         if (result != null) {
             throw new IllegalStateException("O jogo já terminou");
@@ -150,6 +152,7 @@ public class Game {
     }
 
     // PM
+    /** Regista o turno suspenso até o jogador responder à pergunta da firewall. */
     private TurnEvent openFirewallQuestion(Player player, int roll, int from, int raw, int landed) {
         player.moveTo(landed);
         pendingQuestion = questions.nextFor(landed);
@@ -168,6 +171,7 @@ public class Game {
     }
 
     // PM
+    /** Resolve a pergunta pendente e usa a resposta para determinar o avanço. */
     public TurnEvent answerFirewall(int optionIndex) {
         FirewallQuestion question = requirePendingQuestion();
         if (optionIndex < 0 || optionIndex >= question.getOptions().size()) {
@@ -179,6 +183,7 @@ public class Game {
     }
 
     // PM
+    /** Regista a desistência como resposta errada à firewall pendente. */
     public TurnEvent giveUpFirewall() {
         requirePendingQuestion();
         return resolveFirewall(false, "❌ Sem resposta (desistiu). ");
@@ -193,6 +198,7 @@ public class Game {
     }
 
     // PM
+    /** Aplica a resposta à firewall e conclui o turno sem encadear outro efeito. */
     private TurnEvent resolveFirewall(boolean correct, String verdict) {
         FirewallQuestion question = pendingQuestion;
         Player player = players.get(currentPlayerIndex);
@@ -230,6 +236,7 @@ public class Game {
     }
 
     // PM
+    /** Limpa os dados guardados enquanto uma resposta de firewall estava pendente. */
     private void clearPendingFirewall() {
         pendingQuestion = null;
         pendingRoll = 0;
@@ -266,6 +273,7 @@ public class Game {
     }
 
     // PM
+    /** Avança o jogador ativo e encerra a partida ao atingir o limite de rondas. */
     private void advanceTurn() {
         currentPlayerIndex++;
         if (currentPlayerIndex == players.size()) {
@@ -279,6 +287,7 @@ public class Game {
     }
 
     // PM
+    /** Determina o(s) líder(es) pela posição ao terminar o limite de rondas. */
     private GameResult determineRoundLimitResult() {
         int maxPosition = -1;
         List<Player> leaders = new ArrayList<>();
@@ -317,6 +326,7 @@ public class Game {
     }
 
     // PM
+    /** Reinicia posições e estado da partida, mantendo os jogadores configurados. */
     public void restart() {
         for (Player player : players) {
             player.reset();

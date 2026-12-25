@@ -7,6 +7,7 @@ package rootaccess.model;
 
 public interface Dice {
 
+    /** Devolve um lançamento válido ou sinaliza uma entrada manual inválida. */
     int roll() throws InvalidDiceValueException;
 
     default String getModeName() {

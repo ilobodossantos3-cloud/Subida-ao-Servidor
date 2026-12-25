@@ -34,6 +34,7 @@ public class Board {
 
     private final List<Cell> cells = new ArrayList<>();
 
+    /** Cria as casas do tabuleiro e verifica a consistência dos destinos dos efeitos. */
     public Board() {
         for (int n = 1; n <= SIZE; n++) {
             cells.add(createCell(n));
@@ -41,6 +42,7 @@ public class Board {
         validate();
     }
 
+    /** Cria a casa adequada ao número, consultando as tabelas de efeitos. */
     private static Cell createCell(int n) {
         String name = NAMES[n - 1];
         for (int[] a : ADVANCES) {
@@ -55,6 +57,7 @@ public class Board {
         return new NormalCell(n, name);
     }
 
+    /** Impede que um efeito encaminhe o jogador para outra casa com efeito. */
     private void validate() {
         for (Cell c : cells) {
             if (c instanceof Effect e && getCell(e.getDestination()).hasEffect()) {
@@ -82,10 +85,12 @@ public class Board {
                 && returnCell.getKind() == ReturnCell.Kind.FIREWALL;
     }
 
+    /** Aplica um redirecionamento, deixando as firewalls à espera de resposta. */
     public int applyEffect(int position) {
         if (position == 0) {
             return 0;
         }
+        // A firewall aguarda uma resposta e não aplica o recuo como um efeito normal.
         if (isFirewall(position)) {
             return position;
         }

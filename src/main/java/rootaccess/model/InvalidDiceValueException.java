@@ -20,6 +20,7 @@ public class InvalidDiceValueException extends Exception {
         return input;
     }
 
+    /** Constrói a mensagem adequada para entrada ausente ou valor inválido. */
     private static String describe(String input) {
         if (input == null || input.isBlank()) {
             return "Nenhum valor introduzido. Escreve um inteiro entre 1 e 6.";

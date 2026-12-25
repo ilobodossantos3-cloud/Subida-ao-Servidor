@@ -7,7 +7,9 @@ package rootaccess.model;
 
 public interface Effect {
 
+    /** Devolve a casa para onde o efeito encaminha o jogador. */
     int getDestination();
 
+    /** Descreve o efeito para apresentação na interface. */
     String describeEffect();
 }

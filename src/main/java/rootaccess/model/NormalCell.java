@@ -11,6 +11,7 @@ public class NormalCell extends Cell {
         super(number, name);
     }
 
+    /** Uma casa normal não altera a posição onde o jogador aterrou. */
     @Override
     public int redirect() {
         return getNumber();

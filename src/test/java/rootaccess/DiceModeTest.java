@@ -178,6 +178,7 @@ class DiceModeTest {
         assertEquals("manual", manual.getModeName());
     }
 
+    // Extrai as posições para comparar os mesmos turnos nos dois modos de dado.
     private static List<Integer> positions(Game game) {
         List<Integer> result = new ArrayList<>();
         for (Player player : game.getPlayers()) {

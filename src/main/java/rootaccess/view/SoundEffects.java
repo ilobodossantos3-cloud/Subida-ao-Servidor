@@ -102,6 +102,7 @@ public final class SoundEffects {
         }
     }
 
+    /** Gera amostras PCM com uma envolvente para evitar cortes abruptos no som. */
     private static byte[] createSamples(int frequency, int durationMs) {
         int frameCount = 44100 * durationMs / 1000;
         byte[] samples = new byte[frameCount * FORMAT.getFrameSize()];

@@ -32,6 +32,7 @@ public enum Avatar {
         return glyph;
     }
 
+    /** Seleciona um avatar por índice, repetindo a sequência quando necessário. */
     public static Avatar at(int index) {
         return values()[Math.floorMod(index, values().length)];
     }

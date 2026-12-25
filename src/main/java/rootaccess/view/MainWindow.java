@@ -91,6 +91,7 @@ public class MainWindow extends JFrame implements GameObserver {
         }
     }
 
+    /** Recolhe e valida a configuração antes de iniciar e apresentar uma nova partida. */
     public boolean promptNewGameConfiguration() {
         JPanel configPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
@@ -259,6 +260,7 @@ public class MainWindow extends JFrame implements GameObserver {
         }
     }
 
+    /** Mostra o turno e coordena animação, resposta de firewall e fim de jogo. */
     private void presentTurn(TurnEvent event) {
         if (!event.getMessage().isEmpty()) {
             logPanel.append(event.getMessage());
@@ -289,6 +291,7 @@ public class MainWindow extends JFrame implements GameObserver {
         });
     }
 
+    /** Recolhe uma resposta ou devolve vazio quando o jogador desiste. */
     private OptionalInt askFirewall(FirewallQuestion question) {
         JLabel prompt = new JLabel("<html><body style='width:360px'>"
                 + escapeHtml(question.getPrompt()) + "</body></html>");
@@ -355,6 +358,7 @@ public class MainWindow extends JFrame implements GameObserver {
         pendingGameOver = result;
     }
 
+    /** Apresenta o resultado final correspondente a vitória, limite ou empate. */
     private void showGameOver(GameResult result) {
         controlPanel.refreshState();
         boardPanel.repaint();

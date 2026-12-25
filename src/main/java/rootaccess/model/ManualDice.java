@@ -13,6 +13,7 @@ public class ManualDice implements Dice {
         this.input = input;
     }
 
+    /** Valida o valor introduzido e consome a entrada apenas num lançamento válido. */
     @Override
     public int roll() throws InvalidDiceValueException {
         if (input == null) {

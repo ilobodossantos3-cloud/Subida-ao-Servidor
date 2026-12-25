@@ -29,6 +29,7 @@ public final class GameResult {
     }
 
     // PM
+    /** Cria o resultado de uma vitória por chegada à casa Root. */
     public static GameResult winner(Player player) {
         if (player == null) {
             throw new IllegalArgumentException("O vencedor é obrigatório");
@@ -37,6 +38,7 @@ public final class GameResult {
     }
 
     // PM
+    /** Cria o resultado do limite de rondas, incluindo empates entre líderes. */
     public static GameResult roundLimit(List<Player> leaders) {
         if (leaders == null || leaders.isEmpty()) {
             throw new IllegalArgumentException("É necessário indicar pelo menos um jogador");

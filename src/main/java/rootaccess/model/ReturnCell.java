@@ -39,6 +39,7 @@ public class ReturnCell extends Cell implements Effect {
     @Override
     public int getDestination() { return destination; }
 
+    /** A firewall mantém o jogador na casa; o honeypot aplica o recuo definido. */
     @Override
     public int redirect() {
         if (kind == Kind.FIREWALL) {

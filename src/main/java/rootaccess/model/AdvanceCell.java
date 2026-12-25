@@ -9,6 +9,7 @@ public class AdvanceCell extends Cell implements Effect {
 
     private final int destination;
 
+    /** Cria uma casa de avanço e valida que o destino está à frente no tabuleiro. */
     public AdvanceCell(int number, String name, int destination) {
         super(number, name);
         if (destination <= number || destination > Board.SIZE) {

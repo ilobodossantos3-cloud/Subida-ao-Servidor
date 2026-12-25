@@ -120,6 +120,7 @@ public class DicePanel extends JPanel {
         onRollRequested.run();
     }
 
+    /** Apresenta o resultado, anima o lançamento quando pedido e chama a continuação. */
     public void showResult(int value, boolean spin, Runnable onShown) {
         if (value < 1 || value > 6) {
             throw new IllegalArgumentException("Face inválida: " + value);
@@ -142,6 +143,7 @@ public class DicePanel extends JPanel {
         repaint();
     }
 
+    /** Atualiza a face durante a animação e inicia a pausa de revelação no fim. */
     private void onSpinTick() {
         spinTick++;
         if (spinTick >= SPIN_TICKS) {

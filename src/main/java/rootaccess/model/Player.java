@@ -12,10 +12,12 @@ public class Player {
     private final Avatar avatar;
     private int position;
 
+    /** Cria um jogador com o avatar predefinido na posição inicial. */
     public Player(String name, String color) {
         this(name, color, Avatar.at(0));
     }
 
+    /** Cria um jogador, validando os seus dados e iniciando-o na posição zero. */
     public Player(String name, String color, Avatar avatar) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("O jogador precisa de um nome");
@@ -40,6 +42,7 @@ public class Player {
 
     public int getPosition() { return position; }
 
+    /** Move o jogador para uma posição válida do tabuleiro. */
     public void moveTo(int newPosition) {
         if (newPosition < 0 || newPosition > Board.SIZE) {
             throw new IllegalArgumentException("Posição inválida: " + newPosition);
@@ -47,8 +50,10 @@ public class Player {
         this.position = newPosition;
     }
 
+    /** Regressa o jogador à posição inicial. */
     public void reset() { this.position = 0; }
 
+    /** Indica se o jogador chegou à posição final do tabuleiro. */
     public boolean isAtRoot() { return position == Board.SIZE; }
 
     @Override

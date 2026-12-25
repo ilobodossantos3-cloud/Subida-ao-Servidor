@@ -28,6 +28,7 @@ public class ConceptArt {
   static final int[][] HONEYPOTS = {{18,6},{30,19},{40,29}};
   static final String MONO = "Menlo", SANS = "Avenir Next";
 
+  // Compõe a imagem final combinando o fundo, o tabuleiro e os elementos da interface.
   public static void main(String[] a) throws Exception {
     BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
     Graphics2D g = img.createGraphics();
@@ -70,7 +71,9 @@ public class ConceptArt {
   }
 
   // ---------- geometria ----------
+  // Determina o piso correspondente ao número da casa.
   static int floorOf(int n) { return (n - 1) / 10; }
+  // Alterna o sentido das colunas entre pisos para desenhar o percurso em serpentina.
   static int colOf(int n) { int f = floorOf(n), i = (n - 1) % 10; return f % 2 == 0 ? i : 9 - i; }
   static Point2D corner(int n) { return new Point2D.Double(X0 + colOf(n) * TW, Y0 - floorOf(n) * FLOOR_GAP); }
   static Point2D center(int n) { Point2D c = corner(n); return new Point2D.Double(c.getX() + (TW - GAP) / 2.0 + DX / 2, c.getY() + DY / 2); }

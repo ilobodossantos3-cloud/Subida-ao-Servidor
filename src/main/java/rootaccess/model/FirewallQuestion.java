@@ -15,6 +15,7 @@ public final class FirewallQuestion {
     private final int correctIndex;
     private final String explanation;
 
+    /** Cria uma pergunta de firewall validando o enunciado, as opções e a resposta. */
     public FirewallQuestion(int firewallCell, String prompt, List<String> options,
                             int correctIndex, String explanation) {
         if (firewallCell < 1 || firewallCell > Board.SIZE) {
@@ -51,6 +52,7 @@ public final class FirewallQuestion {
 
     public String getExplanation() { return explanation; }
 
+    /** Formata uma opção com a letra usada na resposta apresentada ao jogador. */
     public String getOptionLabel(int index) {
         if (index < 0 || index >= options.size()) {
             throw new IllegalArgumentException("Opção inexistente: " + index);

@@ -237,6 +237,7 @@ public class ControlPanel extends JPanel {
         playTurn(manualField.getText());
     }
 
+    /** Evita jogadas durante animações e mantém o estado intacto perante entrada inválida. */
     private void playTurn(String manualInput) {
         if (animating) {
             return;
@@ -259,6 +260,7 @@ public class ControlPanel extends JPanel {
         }
     }
 
+    /** Sincroniza os controlos com o estado da partida e com o turno ativo. */
     public void refreshState() {
         boolean finished = game.getResult() != null;
         boolean hasPlayers = !game.getPlayers().isEmpty();
@@ -323,6 +325,7 @@ public class ControlPanel extends JPanel {
         }
     }
 
+    /** Escapa texto dinâmico antes de o inserir no conteúdo HTML das mensagens. */
     private static String escapeHtml(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }

@@ -56,6 +56,7 @@ public class LogPanel extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
+    /** Acrescenta uma entrada com hora e mantém o registo visível no fim. */
     public void append(String message) {
         String timestamp = LocalTime.now().format(TIME_FMT);
         logArea.append("[" + timestamp + "] " + message + "\n");

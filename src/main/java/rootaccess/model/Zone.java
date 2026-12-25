@@ -29,6 +29,7 @@ public enum Zone {
     public int getLastCell() { return lastCell; }
     public String getColorName() { return colorName; }
 
+    /** Encontra a zona que contém a casa e rejeita números fora do tabuleiro. */
     public static Zone of(int cellNumber) {
         for (Zone z : values()) {
             if (cellNumber >= z.firstCell && cellNumber <= z.lastCell) {

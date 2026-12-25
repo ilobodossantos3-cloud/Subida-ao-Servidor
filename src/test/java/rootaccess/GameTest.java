@@ -473,17 +473,20 @@ class GameTest {
         assertEquals(36, ana.getPosition());
     }
 
+    // Obtém a resposta correta da pergunta que está atualmente pendente.
     // PM
     private static int correctOption(Game game) {
         return game.getPendingQuestion().getCorrectIndex();
     }
 
+    // Escolhe uma opção diferente da correta, respeitando o tamanho do banco.
     // PM
     private static int wrongOption(Game game) {
         FirewallQuestion question = game.getPendingQuestion();
         return (question.getCorrectIndex() + 1) % question.getOptions().size();
     }
 
+    // Ajusta a ronda para exercitar o limite sem simular todas as jogadas.
     // PM
     private static void setRound(Game game, int round) throws ReflectiveOperationException {
         Field field = Game.class.getDeclaredField("round");

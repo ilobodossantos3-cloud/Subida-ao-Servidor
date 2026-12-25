@@ -85,6 +85,7 @@ public class BoardPanel extends JPanel {
         repaint();
     }
 
+    /** Prepara a sequência visual do turno, incluindo pausa para efeitos e chegada. */
     public void animateTurn(TurnEvent event, Runnable onStep, Runnable onEffect, Runnable onFinished) {
         stopAnimation();
         movingPlayer = event.getPlayer();
@@ -103,6 +104,7 @@ public class BoardPanel extends JPanel {
         repaint();
     }
 
+    /** Avança um passo da animação e, no fim, apresenta o efeito ou a chegada. */
     private void advanceStep(TurnEvent event, Runnable onStep, Runnable onEffect, Runnable onFinished) {
         if (movementIndex < movementPath.size()) {
             animatedPosition = movementPath.get(movementIndex);
@@ -168,6 +170,7 @@ public class BoardPanel extends JPanel {
         return isFirewallAnswer(event) ? event.getLanded() : event.getFrom();
     }
 
+    /** Calcula cada casa atravessada, respeitando o ressalto no fim do tabuleiro. */
     private List<Integer> createMovementPath(TurnEvent event) {
         List<Integer> path = new ArrayList<>();
         int position = event.getFrom();
@@ -178,6 +181,7 @@ public class BoardPanel extends JPanel {
         return path;
     }
 
+    /** Cancela os temporizadores e limpa o estado visual de uma animação anterior. */
     private void stopAnimation() {
         if (stepTimer != null) {
             stepTimer.stop();

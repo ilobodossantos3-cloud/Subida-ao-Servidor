@@ -82,6 +82,7 @@ public final class QuestionBank {
         nextIndex.putIfAbsent(question.getFirewallCell(), 0);
     }
 
+    /** Devolve a próxima pergunta daquela firewall, percorrendo o banco em ciclo. */
     public FirewallQuestion nextFor(int firewallCell) {
         List<FirewallQuestion> bank = questions.get(firewallCell);
         if (bank == null || bank.isEmpty()) {
