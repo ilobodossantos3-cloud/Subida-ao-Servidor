@@ -171,11 +171,15 @@ public class BoardPanel extends JPanel {
     }
 
     /** Calcula cada casa atravessada, respeitando o ressalto no fim do tabuleiro. */
-    private List<Integer> createMovementPath(TurnEvent event) {
+    static List<Integer> createMovementPath(TurnEvent event) {
         List<Integer> path = new ArrayList<>();
         int position = event.getFrom();
+        int direction = position == Board.SIZE ? -1 : 1;
         for (int step = 0; step < event.getDice(); step++) {
-            position = position < Board.SIZE ? position + 1 : position - 1;
+            position += direction;
+            if (position == Board.SIZE) {
+                direction = -1;
+            }
             path.add(position);
         }
         return path;
